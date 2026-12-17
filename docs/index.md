@@ -7,4 +7,4 @@ Compare a simulation with station observations on the same hours, learn its resi
 
 ![Architecture](assets/architecture.svg)
 
-The [tutorials](tutorials.md) include a model comparison, high-pollution days and coverage diagnostics. Check your installed version against the repository revision. Station holdouts and standalone prediction are development features beyond v0.1.0.
+The [tutorials](tutorials.md) include a model comparison, high-pollution days and coverage diagnostics. Station holdouts and standalone prediction are available in v0.2.0.

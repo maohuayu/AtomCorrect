@@ -11,7 +11,7 @@ def main():
     parser = argparse.ArgumentParser(
         prog="atomcorrect", description="Atmospheric model bias correction"
     )
-    parser.add_argument("--version", action="version", version="AtomCorrect 0.1.0")
+    parser.add_argument("--version", action="version", version="AtomCorrect 0.2.0")
     sub = parser.add_subparsers(dest="command", required=True)
     cmd = sub.add_parser("run", help="Run an experiment from YAML")
     cmd.add_argument("config")

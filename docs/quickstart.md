@@ -1,6 +1,6 @@
 # Quickstart
 
-From the repository root with Python 3.10+ in a fresh environment, run the development checkout.
+From the repository root with Python 3.10+ in a fresh environment, run the v0.2.0 checkout.
 
 ```bash
 python -m pip install -e .
