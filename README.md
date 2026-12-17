@@ -1,13 +1,13 @@
 ![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/banner.svg)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect)](https://pypi.org/project/atomcorrect/)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square)](https://pypi.org/project/atomcorrect/)
 [![Python](https://img.shields.io/pypi/pyversions/atomcorrect)](https://pypi.org/project/atomcorrect/)
 [![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
-# AtomCorrect
+# AtomCorrect [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0)
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
@@ -17,7 +17,7 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 ## Run the example
 
-Install the published package with `python -m pip install atomcorrect`. To run the bundled examples, use Python 3.10+ from the repository root of the v0.2.0 checkout.
+Install the published package with `python -m pip install --upgrade atomcorrect`. To run the bundled examples, use Python 3.10+ from the repository root of the v0.2.0 checkout.
 
 ```bash
 python -m pip install -e .

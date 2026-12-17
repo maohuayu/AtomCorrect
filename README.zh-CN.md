@@ -1,13 +1,13 @@
 ![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/banner.svg)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect)](https://pypi.org/project/atomcorrect/)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square)](https://pypi.org/project/atomcorrect/)
 [![Python](https://img.shields.io/pypi/pyversions/atomcorrect)](https://pypi.org/project/atomcorrect/)
 [![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
-# AtomCorrect
+# AtomCorrect [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0)
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
@@ -17,7 +17,7 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 ## 运行示例
 
-已发布版可用 `python -m pip install atomcorrect` 安装。v0.2.0 已包含留站验证、独立推理和科研报告。使用 Python 3.10 及以上版本，在当前源码根目录执行以下命令。
+已发布版可用 `python -m pip install --upgrade atomcorrect` 安装。v0.2.0 已包含留站验证、独立推理和科研报告。使用 Python 3.10 及以上版本，在当前源码根目录执行以下命令。
 
 ```bash
 python -m pip install -e .
