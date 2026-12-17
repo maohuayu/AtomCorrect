@@ -9,3 +9,8 @@ examples/results*/
 examples/simulation.csv
 examples/observations.csv
 *.joblib
+
+site/
+.coverage*
+.ruff_cache/
+.ipynb_checkpoints/
