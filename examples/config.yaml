@@ -1,0 +1,20 @@
+simulation:
+  path: simulation.csv
+  format: csv
+  timezone: UTC
+observation:
+  path: observations.csv
+  timezone: Asia/Shanghai
+features: [temperature]
+model: linear
+seed: 42
+split:
+  train_fraction: 0.6
+  calibration_fraction: 0.2
+coverage: 0.9
+unit: ug/m3
+# PM2.5 demonstration threshold, not a regulatory compliance result.
+evaluation_timezone: Asia/Shanghai
+daily_threshold: 75
+min_daily_hours: 20
+output: results

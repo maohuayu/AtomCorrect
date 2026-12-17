@@ -1,0 +1,24 @@
+# Template: provide your own matching CMAQ and MCIP files.
+simulation:
+  format: ioapi
+  path: ACONC.nc
+  grid_path: GRIDCRO2D.nc
+  stations_path: stations.csv
+  variable: PM25_TOT # Replace with the actual PM2.5 mass variable in your file.
+  timezone: UTC
+  layer: 0
+  scale: 1.0
+  max_distance_km: 10
+observation:
+  path: observations.csv
+  timezone: Asia/Shanghai
+model: linear
+split:
+  train_fraction: 0.6
+  calibration_fraction: 0.2
+coverage: 0.9
+unit: ug/m3
+evaluation_timezone: Asia/Shanghai
+daily_threshold: 75
+min_daily_hours: 20
+output: results_ioapi
