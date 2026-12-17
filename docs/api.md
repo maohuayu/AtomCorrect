@@ -38,3 +38,7 @@ Returns a Series aligned to frame.index. Supply unique station_id and UTC time k
 ## Atmospheric plotting
 
 See the [plotting gallery](plotting.md) for all twelve plotting functions, three diagnostic tables and export examples.
+
+## Diagnostic reports
+
+[Diagnostics and reports](diagnostics.md) documents air_metrics, event_scores, diagnose, detect_episodes, analyze_episodes, write_report and report with examples and definitions.

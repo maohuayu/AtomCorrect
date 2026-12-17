@@ -1,0 +1,14 @@
+predictions: ../results_equates/space.csv.gz
+output: ../results_equates/space_analysis
+report:
+  title: California PM2.5 | Q1 2019 spatial test | EPA EQUATES
+  models: [sim, mean_bias, linear, random_forest]
+  intervals:
+    mean_bias: [mean_bias_lo, mean_bias_hi]
+    linear: [linear_lo, linear_hi]
+    random_forest: [random_forest_lo, random_forest_hi]
+  timezone: Etc/GMT+8
+  threshold: 35
+  min_hours: 20
+  cuts: [5, 10, 15, 25, 35]
+  coverage: 0.9

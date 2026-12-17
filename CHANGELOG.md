@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added air quality diagnostics, observed pollution episodes and the report CLI with PDF, self-contained HTML, XLSX and vector plots.
 - Added atomcorrect.plotting with 12 composable plots and numerical helpers for model skill, lag correlations and wind sectors.
 
 - Added station and joint holdouts, episode and seasonal diagnostics, coverage gaps, estimator injection and simulation-only prediction.

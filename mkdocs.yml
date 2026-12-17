@@ -13,6 +13,7 @@ nav:
   - Quickstart: quickstart.md
   - Real-data benchmark: equates.md
   - User guide: guide.md
+  - Diagnostics and reports: diagnostics.md
   - Plotting gallery: plotting.md
   - API reference: api.md
   - Tutorials: tutorials.md

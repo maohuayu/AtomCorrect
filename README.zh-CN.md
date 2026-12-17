@@ -31,6 +31,16 @@ atomcorrect run examples/config.yaml
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
 
+## 一键科研报告
+
+对已有实验运行以下命令，无需重新训练。报告包含站点偏差、污染过程、峰值时间偏移及区间覆盖率，支持 PDF、HTML、Excel、CSV、SVG 和 PNG。
+
+[诊断方法](docs/diagnostics.md) · [查看 EPA 实测案例报告](docs/assets/EQUATES_spatial_report.pdf)
+
+```bash
+atomcorrect report examples/results --output review
+```
+
 ## 真实数据基准测试 · EPA EQUATES
 
 2019 年第一季度，美国加州 76 个站点共 146,032 个有效站点小时。线性订正在空间留出测试中将 RMSE 从 7.67 降至 7.40 µg/m³，但在跨月测试中从 4.88 升至 5.32 µg/m³。三个场景使用不同的测试样本。
