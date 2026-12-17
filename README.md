@@ -17,7 +17,7 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 ## Run the example
 
-Install the published package with `python -m pip install atomcorrect`. For this development version, including station holdouts and independent prediction, run the following from the checkout with Python 3.10+.
+Install the published package with `python -m pip install atomcorrect`. To run the bundled examples, use Python 3.10+ from the repository root of the v0.2.0 checkout.
 
 ```bash
 python -m pip install -e .
@@ -74,7 +74,7 @@ The linear model’s nominal 90% interval covered 497/563 observations (88.28%),
 
 Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
 
-## Atmospheric plotting (development)
+## Atmospheric plotting
 
 [Explore 12 plots and export examples](docs/plotting.md), including Taylor and target diagrams, hourly bias, residual autocorrelation and wind sectors. The annual example uses fictional sites and independent synthetic fields.
 

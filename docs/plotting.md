@@ -1,6 +1,6 @@
 # Atmospheric plotting gallery
 
-Use a development checkout with the [quickstart](quickstart.md) results. These functions accept pandas DataFrames, so you can also bring your own predictions. Import with `from atomcorrect import plot` or `import atomcorrect.plotting as plot`. All twelve plots return a Matplotlib Axes. Pass `ax=` for custom panels. Taylor and wind plots require polar axes.
+Use a v0.2.0 checkout with the [quickstart](quickstart.md) results. These functions accept pandas DataFrames, so you can also bring your own predictions. Import with `from atomcorrect import plot` or `import atomcorrect.plotting as plot`. All twelve plots return a Matplotlib Axes. Pass `ax=` for custom panels. Taylor and wind plots require polar axes.
 
 ```python
 import pandas as pd

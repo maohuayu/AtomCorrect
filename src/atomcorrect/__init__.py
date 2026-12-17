@@ -8,7 +8,7 @@ from .metrics import air_metrics, event_scores, metrics
 from .pipeline import run
 from .report import report, write_report
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "SplitConformal",
     "air_metrics",

@@ -17,7 +17,7 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 ## 运行示例
 
-已发布版可用 `python -m pip install atomcorrect` 安装。留站验证和独立推理属于开发版功能。使用 Python 3.10 及以上版本，在当前源码根目录执行以下命令。
+已发布版可用 `python -m pip install atomcorrect` 安装。v0.2.0 已包含留站验证、独立推理和科研报告。使用 Python 3.10 及以上版本，在当前源码根目录执行以下命令。
 
 ```bash
 python -m pip install -e .
@@ -74,7 +74,7 @@ python examples/equates/benchmark.py --output examples/results_equates
 
 执行 `python examples/benchmark.py` 重绘首页概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
 
-## 大气环境科研绘图（开发版）
+## 大气环境科研绘图
 
 [12 种绘图方法与完整示例](docs/plotting.md)涵盖泰勒图、目标图、污染日历、逐小时偏差、残差自相关及风向风速极坐标图。下图使用独立生成的虚拟站点和全年合成数据。
 

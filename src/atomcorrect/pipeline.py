@@ -167,7 +167,7 @@ def run(config: str | Path, *, estimator=None) -> Path:
     if m == "xgboost":
         versions["xgboost"] = importlib.metadata.version("xgboost")
     meta = {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "model": m,
         "strategy": spl.get("strategy", "time"),
         "seed": cfg.get("seed", 42),
