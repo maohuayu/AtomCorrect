@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from .assessment import detect_episodes
 from .metrics import metrics
 
 
@@ -34,31 +35,9 @@ def summarize(test, threshold, timezone, min_hours):
     append("hourly_concentration", f"<{threshold:g}", t.loc[t.obs < threshold])
     append("hourly_concentration", f">={threshold:g}", t.loc[t.obs >= threshold])
     t["local_day"] = t.time.dt.tz_convert(timezone).dt.strftime("%Y-%m-%d")
-    t["local_hour"] = (
-        local.dt.tz_localize(None).dt.floor("h").astype(str)
-        + " "
-        + local.dt.strftime("%z")
-    )
-    valid = t.loc[t.obs.notna()].copy()
-    # Aggregate hourly first; sub-hourly inputs must not inflate valid hour counts.
-    hourly = valid.groupby(
-        ["station_id", "local_day", "local_hour"], as_index=False
-    ).obs.mean()
-    daily = (
-        hourly.groupby(["station_id", "local_day"])
-        .obs.agg(["mean", "count"])
-        .reset_index()
-    )
-    daily["high_pollution"] = (daily["count"] >= min_hours) & (
-        daily["mean"] >= threshold
-    )
-    # Missing or insufficient days break a run. Tag it by its first local date.
-    high = daily.loc[daily.high_pollution].copy()
-    dates = pd.to_datetime(high.local_day)
-    starts = high.station_id.ne(high.station_id.shift()) | dates.diff().ne(
-        pd.Timedelta(days=1)
-    )
-    daily["episode"] = high.local_day.where(starts).ffill()
+    daily = detect_episodes(
+        test, threshold=threshold, timezone=timezone, min_hours=min_hours
+    ).rename(columns={"obs": "mean"})
     t = t.merge(daily, on=["station_id", "local_day"], how="left")
     for label, mask in [
         ("high", t.high_pollution.eq(True)),

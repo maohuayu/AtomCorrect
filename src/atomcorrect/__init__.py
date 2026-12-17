@@ -1,10 +1,25 @@
 """Atmospheric model post-processing toolkit."""
 
 from . import plotting as plot
+from .assessment import analyze_episodes, detect_episodes, diagnose
 from .calibration import SplitConformal
 from .inference import predict_csv
-from .metrics import metrics
+from .metrics import air_metrics, event_scores, metrics
 from .pipeline import run
+from .report import report, write_report
 
 __version__ = "0.1.0"
-__all__ = ["SplitConformal", "metrics", "plot", "predict_csv", "run"]
+__all__ = [
+    "SplitConformal",
+    "air_metrics",
+    "analyze_episodes",
+    "detect_episodes",
+    "diagnose",
+    "event_scores",
+    "metrics",
+    "plot",
+    "predict_csv",
+    "report",
+    "run",
+    "write_report",
+]

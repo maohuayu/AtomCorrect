@@ -18,3 +18,7 @@ evaluation_timezone: Asia/Shanghai
 daily_threshold: 75
 min_daily_hours: 20
 output: results
+report:
+  title: Synthetic PM2.5 | January 2023 | linear correction
+  meteorology:
+    temperature: [12, 15, 18]

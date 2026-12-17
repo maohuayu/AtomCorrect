@@ -4,6 +4,7 @@ import argparse
 
 from .inference import predict_csv
 from .pipeline import run
+from .report import report
 
 
 def main():
@@ -20,7 +21,14 @@ def main():
     pred.add_argument("output")
     pred.add_argument("--timezone", required=True)
     pred.add_argument("--scale", type=float, default=1.0)
+    rpt = sub.add_parser(
+        "report", help="Evaluate an experiment, run directory or prediction YAML"
+    )
+    rpt.add_argument("source")
+    rpt.add_argument("--output")
     args = parser.parse_args()
+    if args.command == "report":
+        print(f"Report: {report(args.source, output=args.output)}")
     if args.command == "predict":
         predict_csv(
             args.artifact, args.simulation, args.timezone, scale=args.scale

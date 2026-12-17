@@ -31,6 +31,16 @@ Open `examples/results/report.html`. Use a fresh output path to rerun. The gener
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
 
+## Diagnostic reports
+
+Reuse a completed experiment without retraining. Compare site errors, daily detection, peak timing and interval coverage in HTML, PDF, Excel, CSV, SVG and PNG.
+
+[Methods and examples](docs/diagnostics.md) · [EPA spatial report](docs/assets/EQUATES_spatial_report.pdf)
+
+```bash
+atomcorrect report examples/results --output review
+```
+
 ## Real-data benchmark · EPA EQUATES
 
 Across 146,032 paired station-hours at 76 California sites in Q1 2019, linear correction reduced spatial holdout RMSE from 7.67 to 7.40 µg/m³ but increased temporal holdout RMSE from 4.88 to 5.32 µg/m³. Each protocol has a different test set.
