@@ -34,3 +34,7 @@ The fitted radius_ and n_ store the selected score and calibration count. Use no
 ## atomcorrect.validation.partition(frame, strategy="time", train_fraction=.6, calibration_fraction=.2, calibration_stations=None, test_stations=None)
 
 Returns a Series aligned to frame.index. Supply unique station_id and UTC time keys and quoted station lists for space or joint. See [partition semantics](guide.md).
+
+## Atmospheric plotting
+
+See the [plotting gallery](plotting.md) for all twelve plotting functions, three diagnostic tables and export examples.

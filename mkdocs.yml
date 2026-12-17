@@ -12,6 +12,7 @@ nav:
   - Overview: index.md
   - Quickstart: quickstart.md
   - User guide: guide.md
+  - Plotting gallery: plotting.md
   - API reference: api.md
   - Tutorials: tutorials.md
   - Citation: citation.md
