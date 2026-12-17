@@ -31,6 +31,18 @@ Open `examples/results/report.html`. Use a fresh output path to rerun. The gener
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
 
+## Real-data benchmark · EPA EQUATES
+
+Across 146,032 paired station-hours at 76 California sites in Q1 2019, linear correction reduced spatial holdout RMSE from 7.67 to 7.40 µg/m³ but increased temporal holdout RMSE from 4.88 to 5.32 µg/m³. Each protocol has a different test set.
+
+[Design and results](docs/equates.md) · [Data and reproduction](examples/equates/README.md)
+
+![California CMAQ and AQS benchmark](docs/assets/equates.png)
+
+```bash
+python examples/equates/benchmark.py --output examples/results_equates
+```
+
 ## Synthetic PM₂.₅ experiment
 
 Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leaves 563 paired station-hours for testing. The generator adds a linear bias plus noise, favouring linear regression. These results do not estimate real CMAQ performance.
@@ -70,6 +82,6 @@ Rebuild the overview and eight figures with `python examples/benchmark.py`. See 
 
 ## Contribute and cite
 
-Next priorities are licensed field data, repeated spatial folds and calibration under dependence. Cite AtomCorrect contributors, the version or commit, and this repository.
+Next priorities are multi-season validation, repeated spatial folds and calibration under dependence. Cite AtomCorrect contributors, the version or commit, and this repository.
 
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)

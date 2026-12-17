@@ -1,4 +1,5 @@
 ![AtomCorrect](assets/banner.svg)
+[Run the California CMAQ–AQS benchmark](equates.md) to compare temporal, spatial and joint holdouts.
 
 # Atmospheric model correction
 
