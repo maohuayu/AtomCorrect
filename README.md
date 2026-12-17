@@ -5,7 +5,7 @@
 [![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
 
-[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md)
+[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
 # AtomCorrect
 
@@ -51,6 +51,12 @@ The linear model’s nominal 90% interval covered 497/563 observations (88.28%),
 ![Calibration / 区间校准](docs/assets/calibration.png)
 
 Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
+
+## Atmospheric plotting (development)
+
+[Explore 12 plots and export examples](docs/plotting.md), including Taylor and target diagrams, hourly bias, residual autocorrelation and wind sectors. The annual example uses fictional sites and independent synthetic fields.
+
+![Synthetic atmospheric fields / 合成数据](docs/assets/field.png)
 
 ## From separate scripts to one experiment
 

@@ -5,7 +5,7 @@
 [![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
 
-[English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md)
+[English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
 # AtomCorrect
 
@@ -51,6 +51,12 @@ atomcorrect predict examples/results/model.joblib examples/simulation.csv predic
 ![Calibration / 区间校准](docs/assets/calibration.png)
 
 执行 `python examples/benchmark.py` 重绘首页概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
+
+## 大气环境科研绘图（开发版）
+
+[12 种绘图方法与完整示例](docs/plotting.md)涵盖泰勒图、目标图、污染日历、逐小时偏差、残差自相关及风向风速极坐标图。下图使用独立生成的虚拟站点和全年合成数据。
+
+![Synthetic atmospheric fields / 合成数据](docs/assets/field.png)
 
 ## 从分散脚本到可复现实验
 
