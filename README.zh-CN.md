@@ -31,6 +31,18 @@ atomcorrect run examples/config.yaml
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
 
+## 真实数据基准测试 · EPA EQUATES
+
+2019 年第一季度，美国加州 76 个站点共 146,032 个有效站点小时。线性订正在空间留出测试中将 RMSE 从 7.67 降至 7.40 µg/m³，但在跨月测试中从 4.88 升至 5.32 µg/m³。三个场景使用不同的测试样本。
+
+[实验设计与结果](docs/equates.md) · [数据来源与复现](examples/equates/README.md)
+
+![California CMAQ and AQS benchmark](docs/assets/equates.png)
+
+```bash
+python examples/equates/benchmark.py --output examples/results_equates
+```
+
 ## 合成 PM₂.₅ 案例
 
 4 个虚拟站点，连续 30 天，随机种子 42。按时间以 60/20/20 划分训练、校准和测试集，测试集有 563 个有效站点小时对。合成公式加入线性偏差和噪声，对线性回归有利。结果不能代表真实 CMAQ 订正能力。
@@ -76,6 +88,6 @@ atomcorrect predict examples/results/model.joblib examples/simulation.csv predic
 
 ## 参与和引用
 
-后续优先补充授权实测案例、重复空间验证和相关误差校准。引用时请注明 AtomCorrect contributors、实际版本或提交号及仓库地址。
+后续优先补充跨季节验证、重复空间验证和相关误差校准。引用时请注明 AtomCorrect contributors、实际版本或提交号及仓库地址。
 
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)

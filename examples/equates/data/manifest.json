@@ -1,0 +1,35 @@
+{
+  "01": {
+    "source_rows_ca": 279161,
+    "missing_obs": 223063,
+    "other_negative_obs": 2677,
+    "valid_monitor_pairs": 53421,
+    "pairs": 49390,
+    "sites": 75,
+    "url": "https://cmas-equates.s3.amazonaws.com/equates-site-compare/2019/01/AQS_Hourly_CMAQv532_12US1_2019.csv",
+    "source_sha256": "d61b2dddb467af33e145b23a800e335fbf3cd3d665f10a914f32322eaaec188d",
+    "csv_sha256": "53fcb9b29334d66dd7a576f9df39efbbdcf07f3c46ef8ad6c060befbc8b4e225"
+  },
+  "02": {
+    "source_rows_ca": 256469,
+    "missing_obs": 203858,
+    "other_negative_obs": 3678,
+    "valid_monitor_pairs": 48933,
+    "pairs": 45470,
+    "sites": 75,
+    "url": "https://cmas-equates.s3.amazonaws.com/equates-site-compare/2019/02/AQS_Hourly_CMAQv532_12US1_2019.csv",
+    "source_sha256": "3be52aee8128245c453d012dca81f6b4651f03cc6ce20a4dbfef6183b44de99e",
+    "csv_sha256": "8e30721854c2b6f0c26311055a790667385ae30d16705ec425a333dc0bd21d94"
+  },
+  "03": {
+    "source_rows_ca": 284750,
+    "missing_obs": 226282,
+    "other_negative_obs": 3217,
+    "valid_monitor_pairs": 55251,
+    "pairs": 51172,
+    "sites": 76,
+    "url": "https://cmas-equates.s3.amazonaws.com/equates-site-compare/2019/03/AQS_Hourly_CMAQv532_12US1_2019.csv",
+    "source_sha256": "51bac2cb64817147ebbe509b73ce8e23a133781be49408c3a73857703696018b",
+    "csv_sha256": "a65979d63a8494c6240dae8a94abd2e419160c4c146df2fe4781a7d024802cfe"
+  }
+}

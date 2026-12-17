@@ -11,6 +11,7 @@ theme:
 nav:
   - Overview: index.md
   - Quickstart: quickstart.md
+  - Real-data benchmark: equates.md
   - User guide: guide.md
   - Plotting gallery: plotting.md
   - API reference: api.md
