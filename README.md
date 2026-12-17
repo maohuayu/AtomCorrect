@@ -11,9 +11,9 @@
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
-A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
+![Synthetic PM₂.₅ episode and test RMSE for four methods](docs/assets/overview.png)
 
-![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
+A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
 
 ## Run the example
 
@@ -42,13 +42,15 @@ Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leav
 | Linear | 7.33 | 5.74 | 0.11 |
 | Random forest | 7.58 | 5.91 | 0.07 |
 
+![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
+
 ![Observed vs predicted / 散点密度](docs/assets/density.png)
 
 The linear model’s nominal 90% interval covered 497/563 observations (88.28%), with a mean width of 22.43 µg/m³. Dependence and distribution shift can reduce coverage.
 
 ![Calibration / 区间校准](docs/assets/calibration.png)
 
-Rebuild all eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
+Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
 
 ## From separate scripts to one experiment
 

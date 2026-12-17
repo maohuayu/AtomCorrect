@@ -57,6 +57,7 @@ def draw(directory, scores, test, curve, base):
             .dt.strftime("%Y-%m-%d")
             .isin(days.local_day)
         ]
+        overview(directory, episode, scores)
         for name, frame, title in [
             ("series", site, "Hourly concentrations"),
             ("episode", episode, "High-pollution episode  ·  26–27 Jan local time"),
@@ -182,3 +183,66 @@ def draw(directory, scores, test, curve, base):
         axes[0].yaxis.set_major_formatter(PercentFormatter(1))
         axes[0].legend()
         save("calibration")
+
+
+def overview(directory, episode, scores):
+    """Pair a local event with pooled test scores without conflating their samples."""
+    fig = plt.figure(figsize=(11, 4.1), layout="none", facecolor="#f3f8fa")
+    fig.text(0.045, 0.875, "PM₂.₅ correction", size=21, weight="bold")
+    fig.text(
+        0.96,
+        0.89,
+        "SYNTHETIC DATA    /    JAN 2023",
+        size=11,
+        color=TEAL,
+        weight="bold",
+        ha="right",
+    )
+    ax = fig.add_axes([0.068, 0.18, 0.515, 0.46])
+    bar = fig.add_axes([0.745, 0.18, 0.206, 0.46])
+    fig.text(
+        0.045, 0.735, "High-pollution episode   ·   Site 001", weight="bold", size=13
+    )
+    fig.text(
+        0.644,
+        0.735,
+        f"RMSE   ·   {int(scores.loc['raw', 'n'])} test pairs",
+        weight="bold",
+        size=13,
+    )
+    for a in [ax, bar]:
+        a.set_facecolor("none")
+        a.spines[:].set_visible(False)
+        a.tick_params(length=0, pad=6, labelsize=11)
+    ax.grid(axis="x", visible=False)
+    t = episode.time.dt.tz_convert("Asia/Shanghai")
+    ax.fill_between(t, episode.sim, episode.corrected, color="#bee9e1", alpha=0.8)
+    ax.plot(t, episode.sim, "--", lw=2, color="#637d9b", label="Raw")
+    ax.plot(t, episode.corrected, color=TEAL, lw=2.6, label="Linear")
+    ax.plot(t, episode.obs, ".-", color=INK, lw=1, ms=5, label="Observed")
+    ax.set_xticks(t.iloc[::12])
+    ax.xaxis.set_major_formatter(DateFormatter("%d %b %Hh", tz=t.dt.tz))
+    ax.margins(x=0.015)
+    ax.legend(ncol=3, loc="upper left", bbox_to_anchor=(-0.02, -0.21), fontsize=10)
+    bar.grid(False)
+    for i, (key, label) in enumerate(
+        zip(
+            ["raw", "mean_bias", "random_forest", "linear"],
+            ["Raw", "Mean bias", "Forest", "Linear"],
+        )
+    ):
+        val = scores.loc[key, "rmse"]
+        bar.barh(i, val, height=0.56, color=[RAW, "#557b9b", INK, TEAL][i])
+        bar.text(-0.75, i, label, ha="right", va="center", size=11)
+        bar.text(val + 0.55, i, f"{val:.2f}", va="center", weight="bold", size=11)
+    bar.set(xlim=(0, 27), ylim=(3.5, -0.5), xticks=[], yticks=[])
+    fig.text(
+        0.96,
+        0.055,
+        f"Local time (UTC+8)    /    Units: {UNIT}",
+        ha="right",
+        color="#48617b",
+        size=10,
+    )
+    fig.savefig(directory / "overview.png", dpi=180)
+    plt.close(fig)

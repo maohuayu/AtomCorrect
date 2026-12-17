@@ -11,9 +11,9 @@
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
-时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
+![合成 PM₂.₅ 高污染过程与四种方法的测试集 RMSE](docs/assets/overview.png)
 
-![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
+时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
 
 ## 运行示例
 
@@ -42,13 +42,15 @@ atomcorrect predict examples/results/model.joblib examples/simulation.csv predic
 | 线性回归 | 7.33 | 5.74 | 0.11 |
 | 随机森林 | 7.58 | 5.91 | 0.07 |
 
+![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
+
 ![Observed vs predicted / 散点密度](docs/assets/density.png)
 
 线性模型的 90% 预测区间覆盖 497/563 个观测值（88.28%），平均宽度为 22.43 µg/m³。时空相关和分布变化可能降低覆盖率。
 
 ![Calibration / 区间校准](docs/assets/calibration.png)
 
-执行 `python examples/benchmark.py` 重绘全部 8 张图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
+执行 `python examples/benchmark.py` 重绘首页概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
 
 ## 从分散脚本到可复现实验
 
