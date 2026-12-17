@@ -1,10 +1,23 @@
-# AtomCorrect 大气模式订正工具包
+![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/banner.svg)
 
-AtomCorrect 是面向 CMAQ 等大气数值模式的 Python 后处理工具。首版聚焦站点尺度 PM₂.₅，串联数据匹配、残差订正、区间校准、独立评价与图表输出。
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/pypi/pyversions/atomcorrect)](https://pypi.org/project/atomcorrect/)
+[![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
 
-## 快速使用
+[English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md)
 
-安装 Python 3.10 或以上，在项目根目录运行：
+# AtomCorrect
+
+AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
+
+![合成 PM₂.₅ 高污染过程与四种方法的测试集 RMSE](docs/assets/overview.png)
+
+时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
+
+## 运行示例
+
+已发布版可用 `python -m pip install atomcorrect` 安装。留站验证和独立推理属于开发版功能。使用 Python 3.10 及以上版本，在当前源码根目录执行以下命令。
 
 ```bash
 python -m pip install -e .
@@ -12,16 +25,51 @@ python examples/generate_demo.py
 atomcorrect run examples/config.yaml
 ```
 
-打开 `examples/results/report.html`。示例为合成数据，不是实测研究成果。重复运行需更改 YAML 中的 output，或自行移动旧结果。
+打开 `examples/results/report.html`。再次运行需更换输出目录。生成器会覆盖两个示例 CSV 文件。对新模拟数据推理时，保持训练时的单位和特征，仅加载自己信任的模型。
 
-模拟 CSV 必须含 `station_id,time,sim`，观测 CSV 必须含 `station_id,time,obs`。每个数据源单独声明时区，可显式设置列名映射及单位倍数。输入的时间必须采用一致的平均时段定义。重复站点-时间记录报错，负值或非有限浓度标为缺失，缺失观测不插值。可在模拟侧提供预测时可获得的数值气象或化学特征。
+```bash
+atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
+```
 
-原生 CMAQ IOAPI 读取为初步实现：安装 `python -m pip install -e ".[netcdf,xgboost]"` 后参考 `examples/config_ioapi.yaml`，需要提供与 CMAQ 网格匹配的 GRIDCRO2D（LAT/LON）、站点坐标、目标浓度变量名及源时区。按球面距离匹配最近网格中心，建议设置最大匹配距离。不会自动计算 PM₂.₅ 组分总量、推断单位或处理多文件拼接。仅通过合成 NetCDF 测试，真实 CMAQ 文件需另行验证。
+## 合成 PM₂.₅ 案例
 
-订正模型包括均值偏差、线性回归、随机森林和可选 XGBoost。按全部站点共享的连续时间块分成训练、校准和测试集（默认 60/20/20）；训练学习观测−模拟的残差，订正值为模拟加预测残差并限制非负。校准集估计预测区间半宽，测试集报告实际覆盖率和区间宽度。普通 split conformal 的交换性条件在时空相关数据中未必满足，不应将 90% 名义覆盖率解释为对真实大气数据的严格保证。
+4 个虚拟站点，连续 30 天，随机种子 42。按时间以 60/20/20 划分训练、校准和测试集，测试集有 563 个有效站点小时对。合成公式加入线性偏差和噪声，对线性回归有利。结果不能代表真实 CMAQ 订正能力。
 
-输出包含匹配审计、数据划分审计、测试集逐小时预测、RMSE/MAE/MB/NMB/R/R²/PICP/MPIW、站点与高污染日评价、PNG 图表、HTML 报告、拟合模型和可复现参数。高污染日仅为回顾性科研分组，默认阈值 75 µg/m³，可配置，并非达标判定。
+| 方法 | RMSE (µg/m³) | MAE (µg/m³) | MB (µg/m³) |
+|---|---:|---:|---:|
+| 原始模拟 | 20.96 | 18.23 | −17.83 |
+| 均值偏差 | 11.02 | 8.99 | 0.24 |
+| 线性回归 | 7.33 | 5.74 | 0.11 |
+| 随机森林 | 7.58 | 5.91 | 0.07 |
 
-首版未实现严格留站/时空联合泛化、分块共形、深度学习及独立推理命令。未公开任何未发表模型或真实站点观测数据。详细输入说明和算法限制见英文 README。
+![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
 
-MIT 许可证。
+![Observed vs predicted / 散点密度](docs/assets/density.png)
+
+线性模型的 90% 预测区间覆盖 497/563 个观测值（88.28%），平均宽度为 22.43 µg/m³。时空相关和分布变化可能降低覆盖率。
+
+![Calibration / 区间校准](docs/assets/calibration.png)
+
+执行 `python examples/benchmark.py` 重绘首页概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
+
+## 从分散脚本到可复现实验
+
+| 手动处理环节 | AtomCorrect 提供的记录 |
+|---|---|
+| 核对时区与站点 | UTC 对齐、重复键检查、未匹配数量 |
+| 为每个算法重写筛选条件 | 时间、空间或时空联合切分及排除记录 |
+| 重算指标和绘图 | 站点、季节、浓度和污染过程的配对评价 |
+| 追溯历史实验 | 输入哈希、依赖版本、YAML、模型与校准器 |
+
+![Architecture / 技术架构](docs/assets/architecture.svg)
+
+- **输入**　站点 CSV 需提供 station_id、time 及 sim 或 obs。安装 netcdf 扩展可读取 [CMAQ IOAPI](examples/config_ioapi.yaml) 并提取最近网格。
+- **模型**　均值偏差、线性回归、随机森林、可选 XGBoost 和可克隆的 scikit-learn 回归器。学习观测减模拟的残差，加回模拟值后以零为下限。
+- **评价**　RMSE、MAE、MB（预测减观测）、NMB、Pearson r、R²、区间覆盖率、宽度和覆盖率偏差。详见[流程和假设](docs/guide.md)。
+- **边界**　污染过程按观测日均值回顾性识别。需自行核实预报时可用特征、单位和网格。单次留出评价不能证明因果机制或保证各子组覆盖率。
+
+## 参与和引用
+
+后续优先补充授权实测案例、重复空间验证和相关误差校准。引用时请注明 AtomCorrect contributors、实际版本或提交号及仓库地址。
+
+[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
