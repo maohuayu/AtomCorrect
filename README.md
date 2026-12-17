@@ -1,28 +1,23 @@
+![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/banner.svg)
+
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/pypi/pyversions/atomcorrect)](https://pypi.org/project/atomcorrect/)
+[![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
+
+[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md)
+
 # AtomCorrect
 
-**Atmospheric Model Correction Toolkit** · v0.1.0
+Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
-An open-source Python toolkit for reproducible station-level bias correction, evaluation and uncertainty calibration of atmospheric model outputs. Initial focus: hourly CMAQ PM2.5.
+A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
 
-[中文说明](README.zh-CN.md)
+![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
 
-## Why AtomCorrect?
+## Run the example
 
-Atmospheric researchers frequently need to write separate scripts to match simulation and observations, estimate systematic errors, train correction models and evaluate uncertainty. AtomCorrect provides a configurable workflow with auditable inputs, chronological partitions and comparable outputs.
-
-```mermaid
-flowchart LR
-    A[CMAQ outputs] --> C[Station-time alignment]
-    B[Observations] --> C
-    C --> D[Train residual model]
-    D --> E[Independent calibration]
-    E --> F[Independent test evaluation]
-    F --> G[Predictions, metrics, figures and report]
-```
-
-## Quick start
-
-Python 3.10 or newer. From the repository root:
+Install the published package with `python -m pip install atomcorrect`. For this development version, including station holdouts and independent prediction, run the following from the checkout with Python 3.10+.
 
 ```bash
 python -m pip install -e .
@@ -30,69 +25,49 @@ python examples/generate_demo.py
 atomcorrect run examples/config.yaml
 ```
 
-Open `examples/results/report.html`. The demo data are entirely synthetic, with deliberately introduced model bias; they are not scientific evidence of performance on real CMAQ output. Use a new output directory for every run (the tool refuses to overwrite existing results).
-
-Optional extras:
+Open `examples/results/report.html`. Use a fresh output path to rerun. The generator replaces its two demo CSVs. To score new simulation rows with your own trusted bundle, keep the training units and features.
 
 ```bash
-python -m pip install -e '.[netcdf,xgboost]'
+atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
 
-Use `model: xgboost` for XGBoost; other available models are `mean_bias`, `linear`, and `random_forest`. Models learn observed minus simulated concentration, then add the estimated residual to the simulation and clip the resulting concentration to zero. The reported predicted residual is the effective adjustment after clipping. Additional numeric predictors may be supplied in the simulation CSV; they must be available at prediction time and must not encode observations from the held-out period.
+## Synthetic PM₂.₅ experiment
 
-## Inputs
+Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leaves 563 paired station-hours for testing. The generator adds a linear bias plus noise, favouring linear regression. These results do not estimate real CMAQ performance.
 
-Station-level CSV files (header required):
+| Method | RMSE (µg/m³) | MAE (µg/m³) | MB (µg/m³) |
+|---|---:|---:|---:|
+| Raw | 20.96 | 18.23 | −17.83 |
+| Mean bias | 11.02 | 8.99 | 0.24 |
+| Linear | 7.33 | 5.74 | 0.11 |
+| Random forest | 7.58 | 5.91 | 0.07 |
 
-```csv
-station_id,time,sim,temperature
-001,2023-01-01 00:00:00,34.5,12.8
-```
+![Observed vs predicted / 散点密度](docs/assets/density.png)
 
-```csv
-station_id,time,obs
-001,2023-01-01 08:00:00,41.2
-```
+The linear model’s nominal 90% interval covered 497/563 observations (88.28%), with a mean width of 22.43 µg/m³. Dependence and distribution shift can reduce coverage.
 
-Every file declares its source timezone in YAML. Naive timestamps are localized and all timestamps are converted to UTC before exact station/time matching. Offset-aware timestamps retain their explicit offset. The examples above refer to the same instant if the simulation is UTC and observations use Asia/Shanghai. If timestamps denote different averaging windows (start/end hour), align their semantics before running. Duplicates are rejected, negative/nonfinite concentrations are treated as missing, and missing observations are excluded from fitting and metrics, not interpolated. Rename source columns using `columns: {StationCode: station_id, DateTime: time, PM25: sim}`. Supply an explicit positive `scale` for unit conversion; the tool does not infer units.
+![Calibration / 区间校准](docs/assets/calibration.png)
 
-### CMAQ IOAPI NetCDF
+Rebuild all eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
 
-Use `examples/config_ioapi.yaml` with a matching MCIP `GRIDCRO2D` containing `LAT` and `LON`, a station CSV with `station_id,lat,lon`, and a CMAQ file containing a selected concentration variable on `TSTEP,LAY,ROW,COL` (LAY optional) and `TFLAG` (YYYYDDD, HHMMSS). Extraction selects the nearest grid center using great-circle distance, with an optional maximum distance in km. Grid dimensions and shared projection attributes are checked; the user must verify matching grids, variable semantics and units. The toolkit does not calculate aerosol species sums, convert gas mixing ratios, or implement bilinear interpolation. One CMAQ file per run; concatenate compatible files beforehand or use station CSVs. IOAPI is tested on synthetic fixtures only.
+## From separate scripts to one experiment
 
-## Evaluation design
+| Manual step | Recorded by AtomCorrect |
+|---|---|
+| Reconcile clocks and sites | UTC alignment, duplicate checks and unmatched counts |
+| Rebuild masks for each learner | Shared time, space or joint partitions with excluded rows |
+| Recompute errors and plots | Paired site, season, concentration and episode scores |
+| Recover a past run | Input hashes, dependencies, YAML, fitted model and calibrator |
 
-All stations share the same chronological split (default 60% train / 20% calibration / 20% test by distinct timestamps). Imputation and model fitting occur exclusively on the training block. Calibration uses the separate calibration block; the test block is untouched until final evaluation. Model choice and hyperparameters must be specified before inspecting the test data. No hyperparameter tuning is performed. Rows without observations can receive predictions in the test block.
+![Architecture / 技术架构](docs/assets/architecture.svg)
 
-Intervals use absolute calibration errors and the finite-sample split conformal rank `ceil((n+1)*coverage)`. Insufficient calibration samples are rejected. Ordinary split conformal coverage guarantees require exchangeability, which is generally questionable for serially and spatially dependent atmospheric data. Treat target coverage as nominal and inspect empirical test coverage and mean interval width. This release does not implement block conformal or formal conditional coverage guarantees.
+- **Inputs** — station CSVs with station_id, time and sim or obs. Optional [CMAQ IOAPI](examples/config_ioapi.yaml) nearest-cell extraction requires the netcdf extra.
+- **Models** — mean_bias, linear, random_forest, optional xgboost and cloneable scikit-learn regressors. Fit observation minus simulation, then add the predicted residual and floor at zero.
+- **Evaluation** — RMSE, MAE, MB (prediction minus observation), NMB, Pearson r, R², interval coverage, width and coverage gap. See the [workflow and assumptions](docs/guide.md).
+- **Limits** — retrospective episode labels use observed daily means. Check forecast-time feature availability, units and grid identity. Single holdouts cannot establish causal mechanisms or guarantee subgroup coverage.
 
-Metrics: RMSE, MAE, MB (predicted minus observed), NMB (%), Pearson R, R², empirical interval coverage (PICP) and mean interval width (MPIW). Raw and corrected estimates are compared on identical valid pairs. Daily high-pollution evaluation uses station-local observed daily averages from test records and a configurable valid-hour count; default threshold 75 µg/m³ is a demo convention, not a regulatory compliance claim. Partial boundary days may be included if they meet the configured minimum valid hours.
+## Contribute and cite
 
-## Outputs
+Next priorities are licensed field data, repeated spatial folds and calibration under dependence. Cite AtomCorrect contributors, the version or commit, and this repository.
 
-| File | Contents |
-| --- | --- |
-| `aligned_data.csv`, `alignment_audit.json` | Matching and quality-control audit |
-| `split_audit.csv` | Partition dates and counts |
-| `test_predictions.csv` | Raw, observed, corrected, residual and interval bounds |
-| `metrics.csv`, `daily_pollution.csv` | Overall, station and daily pollution diagnostics |
-| `scatter.png`, `timeseries.png`, `report.html` | Evaluation figures and static report |
-| `model.joblib` | Fitted model/calibrator and feature metadata (load trusted files only) |
-| `run_metadata.json`, `config.yaml` | Input hashes, versions, parameters and configuration |
-
-Python API: `from atomcorrect import run; run('examples/config.yaml')`. `atomcorrect.metrics` and `SplitConformal` can also be called independently.
-
-## Status and roadmap
-
-This is an initial research-software release, not operational forecasting software. Supported: CSV, initial IOAPI extraction, chronological holdout, baseline residual regressors, split conformal calibration and static reports. Planned: strict leave-station and spatiotemporal validation, block-aware calibration, additional model formats, state-aware TCN/GNN/MoE, explainability and a prediction-only CLI for applying saved models to new data. Unpublished methods and private observational datasets are not included.
-
-## Development
-
-```bash
-python -m pip install -e '.[dev,netcdf,xgboost]'
-pytest -q
-```
-
-Bug reports and contributions are welcome. Include a minimal synthetic reproducer, version, data schema and expected behavior. Do not upload restricted observations or model datasets.
-
-License: MIT. See `CITATION.cff` for citation metadata. No PyPI or DOI publication is claimed.
+[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)

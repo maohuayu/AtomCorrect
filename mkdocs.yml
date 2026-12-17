@@ -1,0 +1,17 @@
+site_name: AtomCorrect
+site_url: https://maohuayu.github.io/AtomCorrect/
+repo_url: https://github.com/maohuayu/AtomCorrect
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  palette:
+    primary: blue grey
+    accent: teal
+nav:
+  - Overview: index.md
+  - Quickstart: quickstart.md
+  - User guide: guide.md
+  - API reference: api.md
+  - Tutorials: tutorials.md
+  - Citation: citation.md

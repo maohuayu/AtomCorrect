@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added station and joint holdouts, episode and seasonal diagnostics, coverage gaps, estimator injection and simulation-only prediction.
+- Validate IOAPI dates, grid bounds and local hour counts. Avoid changing the Matplotlib backend at import.
+- Added the synthetic benchmark, vector artwork, bilingual guide, notebook and documentation checks.
+
 ## 0.1.0
 
 - Station CSV alignment with explicit source timezones and quality-control audit.
