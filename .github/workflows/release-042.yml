@@ -1,0 +1,19 @@
+name: Release 0.4.2
+on:
+  push:
+    branches: [publish-042-once]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "aedb5facd50c287e94f68693a4bbc0a6106b13cd"
+          gh release create v0.4.2 --target aedb5facd50c287e94f68693a4bbc0a6106b13cd --title 'AtomCorrect v0.4.2' --notes 'Fix PyPI documentation links, expand DataFrame and CQR examples and retain longitude for solar CSV training and prediction.'
+          gh workflow run publish.yml --ref main -f tag=v0.4.2
