@@ -1,9 +1,11 @@
-![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/banner.svg)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/wind.gif)](docs/assets/logo.png)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/pypi/pyversions/atomcorrect)](https://pypi.org/project/atomcorrect/)
-[![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/pypi/pyversions/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](pyproject.toml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypistats.org/packages/atomcorrect)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=143452&color=137d79)](LICENSE)
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
@@ -11,7 +13,14 @@
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
-![合成 PM₂.₅ 高污染过程与四种方法的测试集 RMSE](docs/assets/overview.png)
+![合成 PM₂.₅ 逐小时订正过程](docs/assets/episode.gif)
+
+合成示例 · 001 站，1 月 25–27 日。橙线为线性订正结果。查看[四种方法对比](docs/assets/overview.png)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features-zh-dark.svg">
+  <img width="100%" alt="数据对齐、独立验证、残差订正、区间校准、科研绘图与诊断报告" src="docs/assets/features-zh-light.svg">
+</picture>
 
 时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
 
@@ -64,21 +73,20 @@ python examples/equates/benchmark.py --output examples/results_equates
 | 线性回归 | 7.33 | 5.74 | 0.11 |
 | 随机森林 | 7.58 | 5.91 | 0.07 |
 
-![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
-
-![Observed vs predicted / 散点密度](docs/assets/density.png)
-
 线性模型的 90% 预测区间覆盖 497/563 个观测值（88.28%），平均宽度为 22.43 µg/m³。时空相关和分布变化可能降低覆盖率。
 
-![Calibration / 区间校准](docs/assets/calibration.png)
-
-执行 `python examples/benchmark.py` 重绘首页概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
+执行 `python examples/benchmark.py` 重绘静态概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
 
 ## 大气环境科研绘图
 
-[12 种绘图方法与完整示例](docs/plotting.md)涵盖泰勒图、目标图、污染日历、逐小时偏差、残差自相关及风向风速极坐标图。下图使用独立生成的虚拟站点和全年合成数据。
+[12 种绘图方法与完整示例](docs/plotting.md)涵盖泰勒图、目标图、污染日历、逐小时偏差、残差自相关及风向风速极坐标图。点击图片查看原图。空间分布图采用独立生成的合成场。
 
-![Synthetic atmospheric fields / 合成数据](docs/assets/field.png)
+| 合成数据 · 诊断图 | 合成数据 · 对比图 |
+|:---:|:---:|
+| [![逐小时浓度](docs/assets/series.png)](docs/assets/series.png)<br>逐小时浓度 | [![观测与预测](docs/assets/density.png)](docs/assets/density.png)<br>观测与预测 |
+| [![区间校准](docs/assets/calibration.png)](docs/assets/calibration.png)<br>区间校准 | [![模型表现](docs/assets/skill.png)](docs/assets/skill.png)<br>模型表现 |
+| [![时间变化](docs/assets/cycles.png)](docs/assets/cycles.png)<br>时间变化 | [![空间分布](docs/assets/field.png)](docs/assets/field.png)<br>空间分布 |
+
 
 ## 从分散脚本到可复现实验
 
@@ -89,7 +97,10 @@ python examples/equates/benchmark.py --output examples/results_equates
 | 重算指标和绘图 | 站点、季节、浓度和污染过程的配对评价 |
 | 追溯历史实验 | 输入哈希、依赖版本、YAML、模型与校准器 |
 
-![Architecture / 技术架构](docs/assets/architecture.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-zh-dark.svg">
+  <img width="100%" alt="配对数据、划分样本、拟合残差、评估订正" src="docs/assets/workflow-zh-light.svg">
+</picture>
 
 - **输入**　站点 CSV 需提供 station_id、time 及 sim 或 obs。安装 netcdf 扩展可读取 [CMAQ IOAPI](examples/config_ioapi.yaml) 并提取最近网格。
 - **模型**　均值偏差、线性回归、随机森林、可选 XGBoost 和可克隆的 scikit-learn 回归器。学习观测减模拟的残差，加回模拟值后以零为下限。

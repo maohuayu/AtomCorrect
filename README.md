@@ -1,9 +1,11 @@
-![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/banner.svg)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/wind.gif)](docs/assets/logo.png)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/pypi/pyversions/atomcorrect)](https://pypi.org/project/atomcorrect/)
-[![Tests](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml/badge.svg)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/maohuayu/AtomCorrect)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/pypi/pyversions/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](pyproject.toml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypistats.org/packages/atomcorrect)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=143452&color=137d79)](LICENSE)
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
@@ -11,7 +13,14 @@
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
-![Synthetic PM₂.₅ episode and test RMSE for four methods](docs/assets/overview.png)
+![Synthetic hourly PM₂.₅ correction](docs/assets/episode.gif)
+
+Synthetic example · Site 001, 25–27 January. Orange shows linear correction. [Compare four methods](docs/assets/overview.png)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features-en-dark.svg">
+  <img width="100%" alt="Alignment, holdouts, correction, calibration, plots and reports" src="docs/assets/features-en-light.svg">
+</picture>
 
 A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
 
@@ -64,13 +73,7 @@ Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leav
 | Linear | 7.33 | 5.74 | 0.11 |
 | Random forest | 7.58 | 5.91 | 0.07 |
 
-![PM₂.₅ · Synthetic / 合成数据](docs/assets/series.png)
-
-![Observed vs predicted / 散点密度](docs/assets/density.png)
-
 The linear model’s nominal 90% interval covered 497/563 observations (88.28%), with a mean width of 22.43 µg/m³. Dependence and distribution shift can reduce coverage.
-
-![Calibration / 区间校准](docs/assets/calibration.png)
 
 Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
 
@@ -78,7 +81,12 @@ Rebuild the overview and eight figures with `python examples/benchmark.py`. See 
 
 [Explore 12 plots and export examples](docs/plotting.md), including Taylor and target diagrams, hourly bias, residual autocorrelation and wind sectors. The annual example uses fictional sites and independent synthetic fields.
 
-![Synthetic atmospheric fields / 合成数据](docs/assets/field.png)
+| Synthetic diagnostics | Synthetic comparisons |
+|:---:|:---:|
+| [![Hourly series](docs/assets/series.png)](docs/assets/series.png)<br>Hourly series | [![Observed vs predicted](docs/assets/density.png)](docs/assets/density.png)<br>Observed vs predicted |
+| [![Interval calibration](docs/assets/calibration.png)](docs/assets/calibration.png)<br>Interval calibration | [![Model skill](docs/assets/skill.png)](docs/assets/skill.png)<br>Model skill |
+| [![Temporal patterns](docs/assets/cycles.png)](docs/assets/cycles.png)<br>Temporal patterns | [![Spatial fields](docs/assets/field.png)](docs/assets/field.png)<br>Spatial fields |
+
 
 ## From separate scripts to one experiment
 
@@ -89,7 +97,10 @@ Rebuild the overview and eight figures with `python examples/benchmark.py`. See 
 | Recompute errors and plots | Paired site, season, concentration and episode scores |
 | Recover a past run | Input hashes, dependencies, YAML, fitted model and calibrator |
 
-![Architecture / 技术架构](docs/assets/architecture.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-en-dark.svg">
+  <img width="100%" alt="Pair records, split data, fit residuals and evaluate" src="docs/assets/workflow-en-light.svg">
+</picture>
 
 - **Inputs** — station CSVs with station_id, time and sim or obs. Optional [CMAQ IOAPI](examples/config_ioapi.yaml) nearest-cell extraction requires the netcdf extra.
 - **Models** — mean_bias, linear, random_forest, optional xgboost and cloneable scikit-learn regressors. Fit observation minus simulation, then add the predicted residual and floor at zero.
