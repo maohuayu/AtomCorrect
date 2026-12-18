@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — Unreleased
+## 0.4.0 — 2026-12-18
 
 - Resample aligned hourly station panels with bounded batches using paired_bootstrap(timestamps=...). Solar weekend flags now follow local mean solar dates.
 

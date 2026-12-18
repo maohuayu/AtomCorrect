@@ -9,9 +9,9 @@
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
-# AtomCorrect · v0.4.0 in development
+# AtomCorrect · v0.4.0
 
-**v0.4.0 preview** · Multi-file CMAQ and MCIP input, grid-group holdouts and adaptive intervals. [Panel bootstrap and migration notes](docs/panel.md)
+**v0.4.0** · Multi-file CMAQ and MCIP input, grid-group holdouts and adaptive intervals. [Panel bootstrap and migration notes](docs/panel.md)
 
 [Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
 
@@ -44,10 +44,10 @@ By default, `compare` scores raw simulation, mean bias correction, linear regres
 
 ## Run the example
 
-Install this checkout with Python 3.10+. The published [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) predates these commands.
+Install AtomCorrect with Python 3.10 or newer.
 
 ```bash
-python -m pip install -e .
+python -m pip install atomcorrect==0.4.0
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint

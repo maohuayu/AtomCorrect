@@ -9,9 +9,9 @@
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
-# AtomCorrect · v0.4.0 开发版
+# AtomCorrect · v0.4.0
 
-**v0.4.0 预览** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](docs/panel.md)
+**v0.4.0** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](docs/panel.md)
 
 [快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
 
@@ -43,10 +43,10 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 ## 运行示例
 
-在仓库根目录用 Python 3.10+ 安装开发版。已发布的 [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) 不含以下新命令。
+使用 Python 3.10 或更高版本安装 AtomCorrect。
 
 ```bash
-python -m pip install -e .
+python -m pip install atomcorrect==0.4.0
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
