@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — 2026-12-18
+
+- Preserve longitude for solar station input and prediction. Fix PyPI documentation links and expand the Python API guide.
+
 ## 0.4.1 — 2026-12-18
 
 - Use absolute GitHub raw URLs for the README banner and figures on PyPI. No changes to model behavior or public APIs.

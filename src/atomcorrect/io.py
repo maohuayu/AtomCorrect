@@ -64,7 +64,7 @@ def timestamps(values, timezone):
     return _timestamps_slow(values, timezone)
 
 
-def station_csv(path, value, timezone, scale=1.0, columns=None, features=()):
+def station_csv(path, value, timezone, scale=1.0, columns=None, features=(), *, solar=False):
     """Read station-hour records from CSV (including compressed) or Parquet."""
     if not np.isfinite(scale) or scale <= 0:
         raise ValueError("Unit scale must be positive and finite")
@@ -81,6 +81,8 @@ def station_csv(path, value, timezone, scale=1.0, columns=None, features=()):
     else:
         df = pd.read_csv(path, dtype={station_col: "string"})
     df = df.rename(columns=columns)
+    if solar and "lon" not in features:
+        features = [*features, "lon"]
     required = KEY + [value] + list(features)
     if len(set(required)) != len(required) or not df.columns.is_unique:
         raise ValueError("Duplicate columns or feature names")

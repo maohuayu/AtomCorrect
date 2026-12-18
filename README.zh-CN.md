@@ -1,17 +1,17 @@
 [![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/breeze.gif)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/logo.png)
 
 [![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/blob/main/pyproject.toml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
 [![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypistats.org/packages/atomcorrect)
-[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](LICENSE)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/blob/main/LICENSE)
 
-[English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
+[English](https://github.com/maohuayu/AtomCorrect/blob/main/README.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [科研绘图](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
-# AtomCorrect · v0.4.1
+# AtomCorrect · v0.4.2
 
-**v0.4.1** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](docs/panel.md)
+**v0.4.2** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](https://github.com/maohuayu/AtomCorrect/blob/main/docs/panel.md)
 
 [快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
 
@@ -34,7 +34,7 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 | 我的数据能否正确配对？ | `run` | `alignment_audit.json` 中的未匹配记录和有效样本数 |
 | 同一批样本上哪种方法误差更小？ | `compare` | `leaderboard.csv` 与 `comparison.png` |
 | 换一个月或换一批站点，订正还有效吗？ | `cv` | `fold_metrics.csv` 与 `fold_audit.csv` |
-| 哪些污染过程的峰值时间偏差最大？ | `report` | [EPA 诊断报告](docs/assets/EQUATES_spatial_report.pdf) |
+| 哪些污染过程的峰值时间偏差最大？ | `report` | [EPA 诊断报告](https://github.com/maohuayu/AtomCorrect/blob/main/docs/assets/EQUATES_spatial_report.pdf) |
 | 新模拟值没有同期观测，如何订正？ | `predict` | 使用已训练的模型生成预测 CSV |
 
 **如何读排行榜**　`compare` 默认比较原始模拟、均值偏差订正、线性回归和随机森林。每种模型使用相同的训练和测试记录。原始模拟始终保留，便于判断订正是否有收益。`rmse_gain` 等于原始 RMSE 减去订正后 RMSE，正值表示误差下降。选模型时还要检查 MAE 和平均偏差（MB），并另留独立样本做最终评价。
@@ -46,13 +46,13 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 使用 Python 3.10 或更高版本安装 AtomCorrect。
 
 ```bash
-python -m pip install atomcorrect==0.4.1
+python -m pip install atomcorrect==0.4.2
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
 ```
 
-打开 `demo/results/report.html` 查看示例，或查看 `demo/comparison/` 与 `./ranking/` 下的 `leaderboard.csv`（含 `rmse_gain`、`mae_gain` 与受益站点占比 `sites_improved_pct`）和 `comparison.png`。排行榜按合并测试样本的 RMSE 排序。交叉验证支持滚动时间、分站/分网格留出和时空联合验证。每次使用新目录。[切分规则与缓冲区](docs/quickstart.md#cross-validation)
+打开 `demo/results/report.html` 查看示例，或查看 `demo/comparison/` 与 `./ranking/` 下的 `leaderboard.csv`（含 `rmse_gain`、`mae_gain` 与受益站点占比 `sites_improved_pct`）和 `comparison.png`。排行榜按合并测试样本的 RMSE 排序。交叉验证支持滚动时间、分站/分网格留出和时空联合验证。每次使用新目录。[切分规则与缓冲区](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md#cross-validation)
 
 <a id="model-guide"></a>
 
@@ -146,7 +146,7 @@ atomcorrect run station.yaml
 
 ### 直接读取 CMAQ 网格输出
 
-使用 [IOAPI 配置模板](examples/config_ioapi.yaml) 时，以下三个文件共同生成站点模拟序列。实测浓度仍从观测 CSV 中读取。
+使用 [IOAPI 配置模板](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) 时，以下三个文件共同生成站点模拟序列。实测浓度仍从观测 CSV 中读取。
 
 | 输入 | 所需信息 | 运行前检查 |
 |---|---|---|
@@ -167,7 +167,7 @@ atomcorrect run examples/config_ioapi.yaml
 
 对已有实验运行以下命令，无需重新训练。报告包含站点偏差、污染过程、峰值时间偏移及区间覆盖率，支持 PDF、HTML、Excel、CSV、SVG 和 PNG。
 
-[诊断方法](docs/diagnostics.md) · [查看 EPA 实测案例报告](docs/assets/EQUATES_spatial_report.pdf)
+[诊断方法](https://github.com/maohuayu/AtomCorrect/blob/main/docs/diagnostics.md) · [查看 EPA 实测案例报告](https://github.com/maohuayu/AtomCorrect/blob/main/docs/assets/EQUATES_spatial_report.pdf)
 
 ```bash
 atomcorrect report examples/results --output review
@@ -204,7 +204,7 @@ atomcorrect report examples/results --output review
 
 2019 年第一季度，美国加州 76 个站点共 146,032 个有效站点小时。线性订正在空间留出测试中将 RMSE 从 7.67 降至 7.40 µg/m³，但在跨月测试中从 4.88 升至 5.32 µg/m³。三个场景使用不同的测试样本。
 
-[实验设计与结果](docs/equates.md) · [数据来源与复现](examples/equates/README.md)
+[实验设计与结果](https://github.com/maohuayu/AtomCorrect/blob/main/docs/equates.md) · [数据来源与复现](https://github.com/maohuayu/AtomCorrect/blob/main/examples/equates/README.md)
 
 ![California CMAQ and AQS benchmark](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/equates.png)
 
@@ -309,7 +309,7 @@ fig.savefig("local-hours.png", dpi=140)
 
 线性模型的 90% 预测区间覆盖 497/563 个观测值（88.28%），平均宽度为 22.43 µg/m³。时空相关和分布变化可能降低覆盖率。
 
-执行 `python examples/benchmark.py` 重绘静态概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
+执行 `python examples/benchmark.py` 重绘静态概览和全部 8 张科研图。查看[数据生成代码](https://github.com/maohuayu/AtomCorrect/blob/main/examples/generate_demo.py)、[配置](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config.yaml)、[指标](https://github.com/maohuayu/AtomCorrect/blob/main/docs/assets/benchmark.csv)和[污染过程分析](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md)。
 
 <a id="interval-guide"></a>
 
@@ -328,7 +328,7 @@ fig.savefig("local-hours.png", dpi=140)
 
 ## 大气环境科研绘图
 
-[12 种绘图方法与完整示例](docs/plotting.md)涵盖泰勒图、目标图、污染日历、逐小时偏差、残差自相关及风向风速极坐标图。点击图片查看原图。空间分布图采用独立生成的合成场。
+[12 种绘图方法与完整示例](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)涵盖泰勒图、目标图、污染日历、逐小时偏差、残差自相关及风向风速极坐标图。点击图片查看原图。空间分布图采用独立生成的合成场。
 
 | 合成数据 · 诊断图 | 合成数据 · 对比图 |
 |:---:|:---:|
@@ -350,9 +350,9 @@ fig.savefig("local-hours.png", dpi=140)
   <img width="100%" alt="配对数据、划分样本、拟合残差、评估订正" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/workflow-zh-light.svg">
 </picture>
 
-- **输入**　站点 CSV 需提供 station_id、time 及 sim 或 obs。安装 netcdf 扩展可读取 [CMAQ IOAPI](examples/config_ioapi.yaml) 并提取最近网格。
+- **输入**　站点 CSV 需提供 station_id、time 及 sim 或 obs。安装 netcdf 扩展可读取 [CMAQ IOAPI](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) 并提取最近网格。
 - **模型**　均值偏差、线性回归、随机森林、可选 XGBoost 和可克隆的 scikit-learn 回归器。学习观测减模拟的残差，加回模拟值后以零为下限。
-- **评价**　RMSE、MAE、MB（预测减观测）、NMB、Pearson r、R²、区间覆盖率、宽度和覆盖率偏差。详见[流程和假设](docs/guide.md)。
+- **评价**　RMSE、MAE、MB（预测减观测）、NMB、Pearson r、R²、区间覆盖率、宽度和覆盖率偏差。详见[流程和假设](https://github.com/maohuayu/AtomCorrect/blob/main/docs/guide.md)。
 - **边界**　污染过程按观测日均值回顾性识别。需自行核实预报时可用特征、单位和网格。单次留出评价不能证明因果机制或保证各子组覆盖率。
 
 <a id="output-guide"></a>
@@ -387,4 +387,4 @@ fig.savefig("local-hours.png", dpi=140)
 
 后续优先补充跨季节验证、跨区域迁移和相关误差校准。引用时请注明 AtomCorrect contributors、实际版本或提交号及仓库地址。
 
-[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+[Roadmap](https://github.com/maohuayu/AtomCorrect/blob/main/ROADMAP.md) · [Contributing](https://github.com/maohuayu/AtomCorrect/blob/main/CONTRIBUTING.md) · [Citation](https://github.com/maohuayu/AtomCorrect/blob/main/docs/citation.md) · [CITATION.cff](https://github.com/maohuayu/AtomCorrect/blob/main/CITATION.cff) · [Changes](https://github.com/maohuayu/AtomCorrect/blob/main/CHANGELOG.md) · [Security](https://github.com/maohuayu/AtomCorrect/blob/main/SECURITY.md)

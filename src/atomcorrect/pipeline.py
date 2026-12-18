@@ -87,6 +87,7 @@ def _inputs(config: Path, cfg: dict):
             s.get("scale", 1.0),
             s.get("columns"),
             extras,
+            solar=cfg.get("time_encoding", "utc").lower() == "solar",
         )
     elif fmt == "ioapi":
         conc_paths = expand_ioapi_paths(s["path"], base_dir=config.parent)

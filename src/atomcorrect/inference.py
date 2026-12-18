@@ -75,5 +75,9 @@ def predict_csv(
         raise ValueError("Supply timezone explicitly (not recorded in model artifact)")
     eff_scale = float(scale if scale is not None else defaults.get("scale", 1.0))
     eff_cols = columns if columns is not None else defaults.get("columns")
-    data = station_csv(simulation, "sim", tz, eff_scale, eff_cols, extras)
+    opts = bundle.get("metadata", {}).get("feature_options", {})
+    data = station_csv(
+        simulation, "sim", tz, eff_scale, eff_cols, extras,
+        solar=opts.get("time_encoding", "utc").lower() == "solar",
+    )
     return predict_frame(bundle, data)

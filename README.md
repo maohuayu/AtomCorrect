@@ -1,17 +1,17 @@
 [![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/breeze.gif)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/logo.png)
 
 [![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/blob/main/pyproject.toml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
 [![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypistats.org/packages/atomcorrect)
-[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](LICENSE)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/blob/main/LICENSE)
 
-[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
+[简体中文](https://github.com/maohuayu/AtomCorrect/blob/main/README.zh-CN.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [Plotting](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
-# AtomCorrect · v0.4.1
+# AtomCorrect · v0.4.2
 
-**v0.4.1** · Multi-file CMAQ and MCIP input, grid-group holdouts and adaptive intervals. [Panel bootstrap and migration notes](docs/panel.md)
+**v0.4.2** · Multi-file CMAQ and MCIP input, grid-group holdouts and adaptive intervals. [Panel bootstrap and migration notes](https://github.com/maohuayu/AtomCorrect/blob/main/docs/panel.md)
 
 [Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
 
@@ -34,7 +34,7 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 | Did the observations match the simulation? | `run` | Unmatched keys and valid pairs in `alignment_audit.json` |
 | Which method has the lowest error on the same hours? | `compare` | `leaderboard.csv` and `comparison.png` |
 | Does the correction transfer to another period or station? | `cv` | `fold_metrics.csv` and `fold_audit.csv` |
-| Which episodes have the largest peak timing errors? | `report` | [Example EPA diagnostic report](docs/assets/EQUATES_spatial_report.pdf) |
+| Which episodes have the largest peak timing errors? | `report` | [Example EPA diagnostic report](https://github.com/maohuayu/AtomCorrect/blob/main/docs/assets/EQUATES_spatial_report.pdf) |
 | Can I correct simulations without new observations? | `predict` | A prediction CSV from a fitted model |
 
 **Reading the leaderboard**  
@@ -47,13 +47,13 @@ By default, `compare` scores raw simulation, mean bias correction, linear regres
 Install AtomCorrect with Python 3.10 or newer.
 
 ```bash
-python -m pip install atomcorrect==0.4.1
+python -m pip install atomcorrect==0.4.2
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
 ```
 
-Open `demo/results/report.html`, `demo/comparison/leaderboard.csv`, or `ranking/leaderboard.csv` and `comparison.png`. Use a fresh output directory each time. [Cross-validation and buffer rules](docs/quickstart.md#cross-validation)
+Open `demo/results/report.html`, `demo/comparison/leaderboard.csv`, or `ranking/leaderboard.csv` and `comparison.png`. Use a fresh output directory each time. [Cross-validation and buffer rules](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md#cross-validation)
 
 <a id="model-guide"></a>
 
@@ -147,7 +147,7 @@ Run from the configuration directory. Check `station_results/alignment_audit.jso
 
 ### Working directly with CMAQ output
 
-For gridded simulations, the [IOAPI template](examples/config_ioapi.yaml) uses three files to convert a model field into station series. The observation CSV still supplies the reference concentrations.
+For gridded simulations, the [IOAPI template](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) uses three files to convert a model field into station series. The observation CSV still supplies the reference concentrations.
 
 | Input | Required information | Check before fitting |
 |---|---|---|
@@ -168,7 +168,7 @@ Supply your own grids and observations. Relative paths start at the YAML directo
 
 Reuse a completed experiment without retraining. Compare site errors, daily detection, peak timing and interval coverage in HTML, PDF, Excel, CSV, SVG and PNG.
 
-[Methods and examples](docs/diagnostics.md) · [EPA spatial report](docs/assets/EQUATES_spatial_report.pdf)
+[Methods and examples](https://github.com/maohuayu/AtomCorrect/blob/main/docs/diagnostics.md) · [EPA spatial report](https://github.com/maohuayu/AtomCorrect/blob/main/docs/assets/EQUATES_spatial_report.pdf)
 
 ```bash
 atomcorrect report examples/results --output review
@@ -205,7 +205,7 @@ Both predictions peak one hour after the observation. Peak bias compares the two
 
 Across 146,032 paired station-hours at 76 California sites in Q1 2019, linear correction reduced spatial holdout RMSE from 7.67 to 7.40 µg/m³ but increased temporal holdout RMSE from 4.88 to 5.32 µg/m³. Each protocol has a different test set.
 
-[Design and results](docs/equates.md) · [Data and reproduction](examples/equates/README.md)
+[Design and results](https://github.com/maohuayu/AtomCorrect/blob/main/docs/equates.md) · [Data and reproduction](https://github.com/maohuayu/AtomCorrect/blob/main/examples/equates/README.md)
 
 ![California CMAQ and AQS benchmark](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/equates.png)
 
@@ -311,7 +311,7 @@ Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leav
 
 The linear model’s nominal 90% interval covered 497/563 observations (88.28%), with a mean width of 22.43 µg/m³. Dependence and distribution shift can reduce coverage.
 
-Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
+Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](https://github.com/maohuayu/AtomCorrect/blob/main/examples/generate_demo.py), [configuration](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config.yaml), [scores](https://github.com/maohuayu/AtomCorrect/blob/main/docs/assets/benchmark.csv) and [episode analysis](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md).
 
 <a id="interval-guide"></a>
 
@@ -330,7 +330,7 @@ The observation sits just above the lower endpoint, so the interval covers it. Y
 
 ## Atmospheric plotting
 
-[Explore 12 plots and export examples](docs/plotting.md), including Taylor and target diagrams, hourly bias, residual autocorrelation and wind sectors. The annual example uses fictional sites and independent synthetic fields.
+[Explore 12 plots and export examples](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md), including Taylor and target diagrams, hourly bias, residual autocorrelation and wind sectors. The annual example uses fictional sites and independent synthetic fields.
 
 | Synthetic diagnostics | Synthetic comparisons |
 |:---:|:---:|
@@ -352,9 +352,9 @@ The observation sits just above the lower endpoint, so the interval covers it. Y
   <img width="100%" alt="Pair records, split data, fit residuals and evaluate" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/workflow-en-light.svg">
 </picture>
 
-- **Inputs** — station CSVs with station_id, time and sim or obs. Optional [CMAQ IOAPI](examples/config_ioapi.yaml) nearest-cell extraction requires the netcdf extra.
+- **Inputs** — station CSVs with station_id, time and sim or obs. Optional [CMAQ IOAPI](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) nearest-cell extraction requires the netcdf extra.
 - **Models** — mean_bias, linear, random_forest, optional xgboost and cloneable scikit-learn regressors. Fit observation minus simulation, then add the predicted residual and floor at zero.
-- **Evaluation** — RMSE, MAE, MB (prediction minus observation), NMB, Pearson r, R², interval coverage, width and coverage gap. See the [workflow and assumptions](docs/guide.md).
+- **Evaluation** — RMSE, MAE, MB (prediction minus observation), NMB, Pearson r, R², interval coverage, width and coverage gap. See the [workflow and assumptions](https://github.com/maohuayu/AtomCorrect/blob/main/docs/guide.md).
 - **Limits** — retrospective episode labels use observed daily means. Check forecast-time feature availability, units and grid identity. Single holdouts cannot establish causal mechanisms or guarantee subgroup coverage.
 
 <a id="output-guide"></a>
@@ -389,4 +389,4 @@ Share the self-contained HTML or PDF produced by report for review. Include tabl
 
 Next priorities are multi-season validation, geographic transfer and calibration under dependence. Cite AtomCorrect contributors, the version or commit, and this repository.
 
-[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+[Roadmap](https://github.com/maohuayu/AtomCorrect/blob/main/ROADMAP.md) · [Contributing](https://github.com/maohuayu/AtomCorrect/blob/main/CONTRIBUTING.md) · [Citation](https://github.com/maohuayu/AtomCorrect/blob/main/docs/citation.md) · [CITATION.cff](https://github.com/maohuayu/AtomCorrect/blob/main/CITATION.cff) · [Changes](https://github.com/maohuayu/AtomCorrect/blob/main/CHANGELOG.md) · [Security](https://github.com/maohuayu/AtomCorrect/blob/main/SECURITY.md)
