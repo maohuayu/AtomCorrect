@@ -26,3 +26,8 @@ jobs:
       - run: jupyter-execute examples/tutorial.ipynb
       - run: python examples/benchmark.py
       - run: python examples/atmospheric_plots.py --output /tmp/gallery
+      - run: |
+          cd /tmp
+          atomcorrect demo --output station-demo
+          atomcorrect compare station-demo/config.yaml --models linear --output ranking
+          atomcorrect cv station-demo/config.yaml --strategy joint --folds 2 --gap-hours 24 --models linear --output joint

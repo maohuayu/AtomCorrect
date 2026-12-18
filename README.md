@@ -9,7 +9,7 @@
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
-# AtomCorrect [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0)
+# AtomCorrect · v0.3.0 in development
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
@@ -25,10 +25,20 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 ## Run the example
 
-Install the published package with `python -m pip install --upgrade atomcorrect`. To run the bundled examples, use Python 3.10+ from the repository root of the v0.2.0 checkout.
+Install this checkout with Python 3.10+. The published [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) predates these commands.
 
 ```bash
 python -m pip install -e .
+atomcorrect demo --output demo
+atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
+atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
+```
+
+Open `demo/results/report.html` or inspect `leaderboard.csv` and `comparison.png` in `demo/comparison/`. Use a fresh output directory each time. [Cross-validation and buffer rules](docs/quickstart.md#cross-validation)
+
+Run the original YAML example
+
+```bash
 python examples/generate_demo.py
 atomcorrect run examples/config.yaml
 ```

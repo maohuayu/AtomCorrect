@@ -9,7 +9,7 @@
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
-# AtomCorrect [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0)
+# AtomCorrect · v0.3.0 开发版
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
@@ -25,10 +25,20 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 ## 运行示例
 
-已发布版可用 `python -m pip install --upgrade atomcorrect` 安装。v0.2.0 已包含留站验证、独立推理和科研报告。使用 Python 3.10 及以上版本，在当前源码根目录执行以下命令。
+在仓库根目录用 Python 3.10+ 安装开发版。已发布的 [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) 不含以下新命令。
 
 ```bash
 python -m pip install -e .
+atomcorrect demo --output demo
+atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
+atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
+```
+
+打开 `demo/results/report.html` 查看示例，或查看 `demo/comparison/leaderboard.csv` 和 `comparison.png`。排行榜按合并测试样本的 RMSE 排序。交叉验证支持滚动时间、分站留出和时空联合验证。每次使用新目录。[切分规则与缓冲区](docs/quickstart.md#cross-validation)
+
+运行原始 YAML 示例
+
+```bash
 python examples/generate_demo.py
 atomcorrect run examples/config.yaml
 ```

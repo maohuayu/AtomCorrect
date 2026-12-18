@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atomcorrect"
-version = "0.2.0"
+version = "0.3.0"
 description = "Reproducible bias correction and evaluation of atmospheric model outputs"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,9 +20,9 @@ tutorial = ["nbclient", "nbformat", "ipykernel"]
 
 [project.urls]
 Repository = "https://github.com/maohuayu/AtomCorrect"
-Documentation = "https://github.com/maohuayu/AtomCorrect/tree/v0.2.0/docs"
+Documentation = "https://github.com/maohuayu/AtomCorrect/tree/main/docs"
 Issues = "https://github.com/maohuayu/AtomCorrect/issues"
-Changelog = "https://github.com/maohuayu/AtomCorrect/blob/v0.2.0/CHANGELOG.md"
+Changelog = "https://github.com/maohuayu/AtomCorrect/blob/main/CHANGELOG.md"
 
 [project.scripts]
 atomcorrect = "atomcorrect.cli:main"
