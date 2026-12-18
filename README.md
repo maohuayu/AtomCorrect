@@ -1,11 +1,11 @@
-[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/wind.gif)](docs/assets/logo.png)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/breeze.gif)](docs/assets/logo.png)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/pypi/pyversions/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](pyproject.toml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
-[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypistats.org/packages/atomcorrect)
-[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=143452&color=137d79)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](pyproject.toml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypistats.org/packages/atomcorrect)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](LICENSE)
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
@@ -13,12 +13,11 @@
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
-![Synthetic hourly PM₂.₅ correction](docs/assets/episode.gif)
+![Synthetic hourly PM₂.₅ correction](docs/assets/daylight.gif)
 
 Synthetic example · Site 001, 25–27 January. Orange shows linear correction. [Compare four methods](docs/assets/overview.png)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features-en-dark.svg">
   <img width="100%" alt="Alignment, holdouts, correction, calibration, plots and reports" src="docs/assets/features-en-light.svg">
 </picture>
 
@@ -98,7 +97,6 @@ Rebuild the overview and eight figures with `python examples/benchmark.py`. See 
 | Recover a past run | Input hashes, dependencies, YAML, fitted model and calibrator |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-en-dark.svg">
   <img width="100%" alt="Pair records, split data, fit residuals and evaluate" src="docs/assets/workflow-en-light.svg">
 </picture>
 

@@ -1,11 +1,11 @@
-[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/wind.gif)](docs/assets/logo.png)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/breeze.gif)](docs/assets/logo.png)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/pypi/pyversions/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](pyproject.toml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=143452&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
-[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=143452&color=137d79)](https://pypistats.org/packages/atomcorrect)
-[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=143452&color=137d79)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](pyproject.toml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypistats.org/packages/atomcorrect)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](LICENSE)
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
@@ -13,12 +13,11 @@
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
-![合成 PM₂.₅ 逐小时订正过程](docs/assets/episode.gif)
+![合成 PM₂.₅ 逐小时订正过程](docs/assets/daylight.gif)
 
 合成示例 · 001 站，1 月 25–27 日。橙线为线性订正结果。查看[四种方法对比](docs/assets/overview.png)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features-zh-dark.svg">
   <img width="100%" alt="数据对齐、独立验证、残差订正、区间校准、科研绘图与诊断报告" src="docs/assets/features-zh-light.svg">
 </picture>
 
@@ -98,7 +97,6 @@ python examples/equates/benchmark.py --output examples/results_equates
 | 追溯历史实验 | 输入哈希、依赖版本、YAML、模型与校准器 |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-zh-dark.svg">
   <img width="100%" alt="配对数据、划分样本、拟合残差、评估订正" src="docs/assets/workflow-zh-light.svg">
 </picture>
 
