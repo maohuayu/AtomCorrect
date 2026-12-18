@@ -23,6 +23,19 @@ Synthetic example · Site 001, 25–27 January. Orange shows linear correction. 
 
 A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
 
+## Choose a command by research question
+
+| Question | Command | Where to look |
+|---|---|---|
+| Did the observations match the simulation? | `run` | Unmatched keys and valid pairs in `alignment_audit.json` |
+| Which method has the lowest error on the same hours? | `compare` | `leaderboard.csv` and `comparison.png` |
+| Does the correction transfer to another period or station? | `cv` | `fold_metrics.csv` and `fold_audit.csv` |
+| Which episodes have the largest peak timing errors? | `report` | [Example EPA diagnostic report](docs/assets/EQUATES_spatial_report.pdf) |
+| Can I correct simulations without new observations? | `predict` | A prediction CSV from a fitted model |
+
+**Reading the leaderboard**  
+By default, `compare` scores raw simulation, mean bias correction, linear regression and random forest. Learners share the same training rows and all methods share the same test pairs. The raw baseline stays in every ranking. A positive `rmse_gain` means RMSE fell relative to raw. Check MAE and signed bias as well, and reserve independent data for a final assessment after model selection.
+
 ## Run the example
 
 Install this checkout with Python 3.10+. The published [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) predates these commands.
@@ -36,7 +49,7 @@ atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --outp
 
 Open `demo/results/report.html` or inspect `leaderboard.csv` and `comparison.png` in `demo/comparison/`. Use a fresh output directory each time. [Cross-validation and buffer rules](docs/quickstart.md#cross-validation)
 
-Run the original YAML example
+### Train and reuse a model
 
 ```bash
 python examples/generate_demo.py
@@ -48,6 +61,44 @@ Open `examples/results/report.html`. Use a fresh output path to rerun. The gener
 ```bash
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
+
+## Bring your own station data
+
+Suppose the model timestamps use UTC and monitors record local time in China. These two rows describe the same station-hour. Values are rounded from the synthetic demo. Supply a full series spanning training, calibration and testing for an actual run.
+
+**`simulation.csv`**
+
+```csv
+station_id,time,sim,temperature
+001,2023-01-01 00:00:00,33.22,15.0
+```
+
+**`observations.csv`**
+
+```csv
+station_id,time,obs
+001,2023-01-01 08:00:00,44.85
+```
+
+The training residual is **44.85 − 33.22 = +11.63 µg/m³**, indicating underprediction. At inference, AtomCorrect adds the estimated residual to the simulation and clips negative concentrations to zero. Reported mean bias uses the opposite sign convention, prediction minus observation.
+
+Save `station.yaml` beside both files. Omit the features line if temperature is unavailable. To try this configuration with a complete dataset, save it inside the generated `demo/` directory.
+
+```yaml
+simulation: {path: simulation.csv, timezone: UTC}
+observation: {path: observations.csv, timezone: Asia/Shanghai}
+features: [temperature]
+model: linear
+split: {train_fraction: 0.6, calibration_fraction: 0.2}
+unit: ug/m3
+output: station_results
+```
+
+```bash
+atomcorrect run station.yaml
+```
+
+Run from the configuration directory. Check `station_results/alignment_audit.json` before opening `station_results/report.html`. If pair counts are unexpectedly low, check time zones, leading zeros in station IDs and duplicate keys.
 
 ## Diagnostic reports
 
@@ -69,6 +120,28 @@ Across 146,032 paired station-hours at 76 California sites in Q1 2019, linear co
 
 ```bash
 python examples/equates/benchmark.py --output examples/results_equates
+```
+
+## Does correction transfer across sites and time?
+
+This second experiment uses the same California dataset with repeated holdouts. Rolling validation expands training forward with a 24-hour gap before testing. Spatial validation holds out one of three station groups and removes training sites within 10 km of a test site. Joint validation crosses three station groups with three time windows and excludes the entire history of each held-out site.
+
+| Protocol | Folds | Test pairs | RMSE raw → linear | MAE raw → linear |
+|---|---:|---:|---:|---:|
+| Rolling | 3 | 110,277 | 5.95 → 5.75 | 3.52 → 3.78 |
+| Spatial | 3 | 146,032 | 6.58 → 6.26 | 3.80 → 3.73 |
+| Joint | 9 | 110,277 | 5.95 → 5.78 | 3.52 → 3.80 |
+
+Errors are in µg/m³, pooled over held-out pairs. Spatial testing includes earlier dates. Compare methods within each row.
+
+![Change in RMSE and MAE across nine joint California holdouts](docs/assets/joint-errors.png)
+
+Each cell shows **linear error minus raw error**. Teal indicates improvement and orange indicates higher error. RMSE fell for all three site groups in the first window and rose for all three in the second. Despite lower pooled RMSE, MAE rose in eight of nine folds. The ranking alone hides this trade-off.
+
+Reproduce the table from the repository root. The heatmap uses `epa_cv/joint/fold_metrics.csv`.
+
+```bash
+python examples/equates/cross_validation.py --output epa_cv
 ```
 
 ## Synthetic PM₂.₅ experiment
