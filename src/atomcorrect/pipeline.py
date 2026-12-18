@@ -18,11 +18,15 @@ from .models import build_model, feature_matrix
 from .validation import partition
 
 
-def run(config: str | Path, *, estimator=None) -> Path:
-    """Run an experiment from YAML; input/output paths are relative to YAML."""
-    config = Path(config).resolve()
-    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+def _sha(p):
+    with p.open("rb") as f:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+        return h.hexdigest()
 
+
+def _inputs(config, cfg):
     def path(p):
         return (config.parent / p).resolve()
 
@@ -69,7 +73,7 @@ def run(config: str | Path, *, estimator=None) -> Path:
         )
     elif s["format"] == "ioapi":
         if extras:
-            raise ValueError("Extra features require station CSV input in v0.1")
+            raise ValueError("Extra features require station CSV input")
         source_paths += [path(s["grid_path"]), path(s["stations_path"])]
         sim = cmaq_grid(
             source_paths[0],
@@ -87,6 +91,20 @@ def run(config: str | Path, *, estimator=None) -> Path:
         source_paths[1], "obs", o["timezone"], o.get("scale", 1.0), o.get("columns")
     )
     data, audit = align(sim, obs)
+    return data, audit, source_paths, extras
+
+
+def run(config: str | Path, *, estimator=None) -> Path:
+    """Run an experiment from YAML; input/output paths are relative to YAML."""
+    config = Path(config).resolve()
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+
+    data, audit, source_paths, extras = _inputs(config, cfg)
+    o = cfg["observation"]
+
+    def path(p):
+        return (config.parent / p).resolve()
+
     spl = cfg.get("split", {})
     data["split"] = partition(data, **spl)
     paired = data.obs.notna()
@@ -151,13 +169,6 @@ def run(config: str | Path, *, estimator=None) -> Path:
         json.dumps(audit, indent=2), encoding="utf-8"
     )
 
-    def sha(p):
-        with p.open("rb") as f:
-            h = hashlib.sha256()
-            for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                h.update(chunk)
-            return h.hexdigest()
-
     import importlib.metadata
 
     versions = {
@@ -167,7 +178,7 @@ def run(config: str | Path, *, estimator=None) -> Path:
     if m == "xgboost":
         versions["xgboost"] = importlib.metadata.version("xgboost")
     meta = {
-        "version": "0.2.0",
+        "version": "0.3.0",
         "model": m,
         "strategy": spl.get("strategy", "time"),
         "seed": cfg.get("seed", 42),
@@ -181,7 +192,7 @@ def run(config: str | Path, *, estimator=None) -> Path:
         "features": list(x.columns),
         "python": platform.python_version(),
         "dependencies": versions,
-        "input_sha256": [{"file": p.name, "sha256": sha(p)} for p in source_paths],
+        "input_sha256": [{"file": p.name, "sha256": _sha(p)} for p in source_paths],
         "warning": "Serial and spatial dependence can invalidate ordinary split conformal coverage guarantees. Report empirical coverage on the independent test block.",
     }
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

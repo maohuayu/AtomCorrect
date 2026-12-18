@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — Unreleased
+
+- Added an offline demo, shared-pair model rankings and a comparison plot.
+- Added expanding temporal, buffered spatial and crossed joint validation with per-fold audits.
+- Added a reproducible California repeated-validation example.
+
 ## 0.2.0 — 2026-12-17
 
 - Added an offline California EPA EQUATES benchmark with 146,032 paired station-hours, grid-aware holdouts and paired daily resampling.
