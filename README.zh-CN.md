@@ -11,6 +11,8 @@
 
 # AtomCorrect · v0.3.0 开发版
 
+[快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
+
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
 ![合成 PM₂.₅ 逐小时订正过程](docs/assets/daylight.gif)
@@ -35,6 +37,8 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 **如何读排行榜**　`compare` 默认比较原始模拟、均值偏差订正、线性回归和随机森林。每种模型使用相同的训练和测试记录。原始模拟始终保留，便于判断订正是否有收益。`rmse_gain` 等于原始 RMSE 减去订正后 RMSE，正值表示误差下降。选模型时还要检查 MAE 和平均偏差（MB），并另留独立样本做最终评价。
 
+<a id="quick-demo"></a>
+
 ## 运行示例
 
 在仓库根目录用 Python 3.10+ 安装开发版。已发布的 [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) 不含以下新命令。
@@ -48,6 +52,41 @@ atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --outp
 
 打开 `demo/results/report.html` 查看示例，或查看 `demo/comparison/leaderboard.csv` 和 `comparison.png`。排行榜按合并测试样本的 RMSE 排序。交叉验证支持滚动时间、分站留出和时空联合验证。每次使用新目录。[切分规则与缓冲区](docs/quickstart.md#cross-validation)
 
+<a id="model-guide"></a>
+
+### 缺测的小时去哪了？
+
+离线示例包含 4 个站点、连续 30 天，共有 2,880 条模拟记录，观测文件只有 2,815 条。AtomCorrect 在时间轴上保留了 65 条只有模拟值的记录。一个小时可以有订正结果，但缺少观测时不参与误差计算。
+
+| UTC 时段 | 用途 | 模拟记录 | 有效配对 | 未配对 |
+|---|---|---:|---:|---:|
+| 1 月 1–18 日 | 拟合残差 | 1,728 | 1,697 | 31 |
+| 1 月 19–24 日 | 校准区间 | 576 | 555 | 21 |
+| 1 月 25–30 日 | 独立测试 | 576 | 563 | 13 |
+
+可以对照 `demo/results/alignment_audit.json` 和 `split_audit.csv` 核查这些数字。测试预测文件有 576 行，下面四种方法的误差都只用有观测的 563 行计算。
+
+### 在同一批小时上比较模型
+
+![合成数据上四种方法的 RMSE 排名](docs/assets/comparison.png)
+
+均值偏差订正给所有小时加上同一个偏移量。线性回归还能根据模拟浓度、气温和时刻调整订正幅度。示例数据本身包含线性关系，因此线性回归略优于随机森林的结果不能直接推广到其他排放情景或季节。
+
+| 方法 | 想验证的问题 | 重点检查 |
+|---|---|---|
+| 原始模拟 | 不做订正时误差有多大？ | 偏差方向、峰值时刻 |
+| 均值偏差 | 整体平移能否解决主要偏差？ | 高浓度段是否仍被低估 |
+| 线性回归 | 订正幅度是否随输入近似线性变化？ | 输入超出训练范围时的表现 |
+| 随机森林 | 非线性关系能否带来额外收益？ | 未见站点和少见污染过程 |
+| XGBoost（可选） | 提升树是否优于现有基线？ | 相同调参条件下各折的收益 |
+
+如需加入 XGBoost，在仓库根目录安装可选依赖，并列出全部待比较的模型。程序会自动保留原始模拟。
+
+```bash
+python -m pip install -e ".[xgboost]"
+atomcorrect compare demo/config.yaml --models mean_bias linear random_forest xgboost --output extended
+```
+
 ### 训练与独立推理
 
 ```bash
@@ -60,6 +99,8 @@ atomcorrect run examples/config.yaml
 ```bash
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
+
+<a id="station-data"></a>
 
 ## 使用自己的站点数据
 
@@ -99,6 +140,27 @@ atomcorrect run station.yaml
 
 从配置所在目录运行。先检查 `station_results/alignment_audit.json`，再打开 `station_results/report.html`。若配对数偏低，先核对时区、站点编号前导零和重复记录。
 
+<a id="grid-data"></a>
+
+### 直接读取 CMAQ 网格输出
+
+使用 [IOAPI 配置模板](examples/config_ioapi.yaml) 时，以下三个文件共同生成站点模拟序列。实测浓度仍从观测 CSV 中读取。
+
+| 输入 | 所需信息 | 运行前检查 |
+|---|---|---|
+| CMAQ 浓度文件 | 目标变量、垂直层和 TFLAG | 变量是否对应目标质量浓度，单位是否一致 |
+| MCIP GRIDCRO2D | LAT 和 LON | 网格和模拟区域是否与浓度文件一致 |
+| 站点 CSV | station_id、lat、lon | 编号保留前导零，经纬度使用十进制度 |
+
+模板默认读取第 0 层，站点到最近网格中心的距离上限为 10 km。请按实际文件替换示例变量名和路径。若站点超出距离上限，程序会停止提取，建议先核对站点坐标和模拟区域。
+
+```bash
+python -m pip install -e ".[netcdf]"
+atomcorrect run examples/config_ioapi.yaml
+```
+
+以上命令需要自备网格文件和观测数据。配置中的相对路径以 YAML 所在目录为起点。若要把气温、湿度等额外特征用于训练，先整理成站点 CSV。
+
 ## 一键科研报告
 
 对已有实验运行以下命令，无需重新训练。报告包含站点偏差、污染过程、峰值时间偏移及区间覆盖率，支持 PDF、HTML、Excel、CSV、SVG 和 PNG。
@@ -108,6 +170,33 @@ atomcorrect run station.yaml
 ```bash
 atomcorrect report examples/results --output review
 ```
+
+要复现下方合成报告，运行 `atomcorrect report demo/results --output demo_review`。
+
+<a id="read-report"></a>
+
+### 诊断报告如何阅读
+
+以下四页来自合成示例，点击图片可放大。上方链接中的 EPA 报告使用另一套真实数据。
+
+| 整体表现 | 区间覆盖率 |
+|:---:|:---:|
+| [![配对评价与残差自相关](docs/assets/report-overview.png)](docs/assets/report-overview.png) | [![不同观测浓度下的偏差和覆盖率](docs/assets/report-coverage.png)](docs/assets/report-coverage.png) |
+| **污染过程识别** | **峰值时刻与过程分段** |
+| [![污染日识别及逐小时峰值](docs/assets/report-episodes.png)](docs/assets/report-episodes.png) | [![峰值时间及峰前峰后误差](docs/assets/report-phases.png)](docs/assets/report-phases.png) |
+
+### 峰值浓度更接近了，峰值时间呢？
+
+合成示例将每日有效配对不少于 20 小时、观测日均浓度达到 75 µg/m³ 的日期标为高污染日，同站连续高污染日组成一次过程。这是示例设置。报告图展示观测峰值最高的 004 站，下面另取 **001 站**，看订正后仍然存在的时间偏差。
+
+| 1 月 26–27 日，按当地时间共 47 个有效小时 | 原始模拟 | 线性订正 |
+|---|---:|---:|
+| 预测峰值（µg/m³） | 110.84 | 146.52 |
+| 相对观测峰值 150.53 µg/m³ 的偏差 | −39.69 | −4.00 |
+| 峰值滞后时间 | +1 h | +1 h |
+| 过程 RMSE（µg/m³） | 26.93 | 6.86 |
+
+订正前后，预测峰值都比观测晚一小时。峰值偏差比较两条曲线各自的最大值，允许发生在不同时刻。如果要看观测达到峰值那一小时的误差，应查 `phases.csv` 的峰值阶段。001 站在该小时的原始误差为 −41.81 µg/m³。
 
 ## 真实数据基准测试 · EPA EQUATES
 
@@ -120,6 +209,36 @@ atomcorrect report examples/results --output review
 ```bash
 python examples/equates/benchmark.py --output examples/results_equates
 ```
+
+<a id="cv-guide"></a>
+
+## 交叉验证如何切分数据
+
+![时间、空间和联合验证的训练集与测试集示意](docs/assets/cv-design.png)
+
+A–C 代表三组站点，T0–T3 代表先后四个时段。每幅图展示其中一折，暂未加入额外的时间间隔或空间缓冲区。绿色为训练集，橙色为测试集，灰色为该折排除的记录。
+
+| 验证方式 | 对应的应用问题 | 训练时允许使用的数据 |
+|---|---|---|
+| 滚动时间 | 相同监测网络能否预测后续时段？ | 所有站点的历史记录 |
+| 空间留站 | 能否将订正关系迁移到未见站点？ | 同期其他站点的记录 |
+| 时空联合 | 能否在未来时段订正未见站点？ | 其他站点的历史记录 |
+
+以右图为例，测试目标是 B 组站点的 T2 时段。模型只用 A、C 两组在 T0 和 T1 的记录训练。B 组的历史观测和 A、C 两组在 T2 的同期观测都不参与训练。这个限制决定了验证结果能回答哪一类应用问题。
+
+### 用示例数据运行三种验证
+
+```bash
+atomcorrect cv demo/config.yaml --strategy time --folds 3 --gap-hours 24 --models linear --output rolling_demo
+atomcorrect cv demo/config.yaml --strategy space --folds 4 --models linear --output station_demo
+atomcorrect cv demo/config.yaml --strategy joint --folds 3 --models linear --output joint_demo
+```
+
+示例有 4 个站点，空间验证设置 4 折即每次留出 1 个站点。合并后可评价全部 2,815 条有效配对。时间和联合验证要保留第一个时段作为初始训练集，所以各有 2,108 条测试配对。联合验证中 `--folds 3` 表示 3 个站点组与 3 个测试时段交叉，共 9 折。
+
+**如何设置间隔和缓冲区**　`--gap-hours 24` 排除测试开始前 24 小时内的训练记录。空间和联合验证可添加 `--stations sites.csv --buffer-km 10`，排除与任一测试站相距不超过 10 km 的训练站。文件需要 `station_id,lat,lon` 三列，示例生成器不提供真实坐标。距离阈值应结合站点密度和研究问题确定。
+
+先查 `fold_audit.csv` 中每折的站点数、时间边界和有效配对数，再读 `fold_metrics.csv`。缓冲区越大，可用于训练的站点越少。若某一折没有有效训练或测试配对，程序会报错。
 
 ## 订正效果能跨站点、跨时段保持吗？
 
@@ -143,6 +262,38 @@ python examples/equates/benchmark.py --output examples/results_equates
 python examples/equates/cross_validation.py --output epa_cv
 ```
 
+<a id="site-results"></a>
+
+### 总体 RMSE 降低，有多少站点实际受益？
+
+![加州 76 个站点的联合验证 RMSE 变化](docs/assets/sites-ranked.png)
+
+每根柱对应一个站点，按线性订正后的 RMSE 减去原始 RMSE 从小到大排列。**36 个站点改善，40 个站点误差增大**。改善最大的站点降低了 1.92 µg/m³，误差增幅最大的站点增加了 1.78 µg/m³。
+
+单站有效记录数从 730 到 1,608 不等。总体 RMSE 汇总所有站点小时的平方误差，再开平方。上图则让每个站点各占一根柱。若目标是降低全网的总体误差，可以看前者。若目标是改善多数站点的表现，还要报告后者。
+
+### 加州各时段的订正方向
+
+![按加州当地时间绘制的平均日变化和逐时偏差](docs/assets/local-hours.png)
+
+左图按加州当地时间汇总浓度均值。上午 10 点，观测均值为 6.37 µg/m³，原始模拟为 4.64，订正后为 6.32。凌晨 4 点，观测均值为 5.86，订正却将 4.52 提高到了 7.59，同样的向上调整在这个时段造成了高估。
+
+右图显示逐小时误差中位数，阴影为第 25 到第 75 百分位数之间的范围。左图两条均值曲线之差与右图的中位数含义不同。下方代码读取上一节生成的预测文件，可直接复现这张图。
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+from atomcorrect import plot
+
+df = pd.read_csv("epa_cv/joint/predictions.csv", dtype={"station_id": str})
+fig, axes = plt.subplots(1, 2, figsize=(12, 4), layout="constrained")
+plot.diurnal_cycle(df, models=["raw", "linear"],
+                   timezone="America/Los_Angeles", ax=axes[0])
+plot.hourly_bias(df, models=["raw", "linear"],
+                 timezone="America/Los_Angeles", ax=axes[1])
+fig.savefig("local-hours.png", dpi=140)
+```
+
 ## 合成 PM₂.₅ 案例
 
 4 个虚拟站点，连续 30 天，随机种子 42。按时间以 60/20/20 划分训练、校准和测试集，测试集有 563 个有效站点小时对。合成公式加入线性偏差和噪声，对线性回归有利。结果不能代表真实 CMAQ 订正能力。
@@ -157,6 +308,21 @@ python examples/equates/cross_validation.py --output epa_cv
 线性模型的 90% 预测区间覆盖 497/563 个观测值（88.28%），平均宽度为 22.43 µg/m³。时空相关和分布变化可能降低覆盖率。
 
 执行 `python examples/benchmark.py` 重绘静态概览和全部 8 张科研图。查看[数据生成代码](examples/generate_demo.py)、[配置](examples/config.yaml)、[指标](docs/assets/benchmark.csv)和[污染过程分析](docs/tutorials.md)。
+
+<a id="interval-guide"></a>
+
+### 90% 预测区间是怎样算出来的？
+
+模型拟合后，在独立校准集上计算每条记录的绝对误差。将示例中的 555 个误差从小到大排序，取第 ⌈(555 + 1) × 0.90⌉ = 501 个值，得到区间半径 11.22 µg/m³。用订正值加减这个半径，并将下界限制在零以上或等于零。
+
+| 测试集第一条记录 · 001 站，1 月 25 日 00:00 UTC | 浓度（µg/m³） |
+|---|---:|
+| 原始模拟 | 37.34 |
+| 线性订正 | 50.86 |
+| 90% 预测区间 | 39.64–62.07 |
+| 实际观测 | 39.65 |
+
+观测值刚好落在下界之上，计为一次覆盖。但这一小时原始模拟反而更接近观测。区间是否覆盖与点预测是否改善需要分开评价。实际应用中建议按站点、季节和浓度段同时报告覆盖率、平均宽度和有效样本量。
 
 ## 大气环境科研绘图
 
@@ -187,8 +353,36 @@ python examples/equates/cross_validation.py --output epa_cv
 - **评价**　RMSE、MAE、MB（预测减观测）、NMB、Pearson r、R²、区间覆盖率、宽度和覆盖率偏差。详见[流程和假设](docs/guide.md)。
 - **边界**　污染过程按观测日均值回顾性识别。需自行核实预报时可用特征、单位和网格。单次留出评价不能证明因果机制或保证各子组覆盖率。
 
+<a id="output-guide"></a>
+
+## 输出文件速查
+
+| 要核查的内容 | 打开哪个文件 | 查看什么 |
+|---|---|---|
+| 数据匹配 | `alignment_audit.json` | 区分缺少观测、缺少模拟和无效值 |
+| 训练与测试边界 | `split_audit.csv` | 每个分区的起止时间和有效样本数 |
+| 单小时的订正幅度 | `test_predictions.csv` | 对照 sim、obs、corrected 和 predicted_residual |
+| 交叉验证的异常样本 | `predictions.csv` | 按 fold、station_id 和 time 定位记录 |
+| 污染过程 | `episodes.csv` 和 `phases.csv` | 对照峰值偏差、时间滞后及不同阶段的误差 |
+| 论文图表 | `statistics.xlsx`、SVG 和 PNG | 复核统计值，按期刊要求选择矢量或位图 |
+| 复现实验 | `config.yaml` 和 `run_metadata.json` | 记录输入哈希、依赖版本、特征顺序与校准半径 |
+
+## 常见问题
+
+**为什么合并数据后少了很多行？**
+
+对照模拟和观测文件的时间含义。例如北京时间 08:00 与 UTC 00:00 表示同一时刻。若时间已经带偏移量，请勿再手动平移。检查站号是否从 `001` 被改写成 `1`。同站同一小时有多条记录时，先明确聚合规则。
+
+**模型比较后为什么找不到 model.joblib？**
+
+`compare` 和 `cv` 输出点预测和评价结果。确定模型后，在 YAML 中将 `model` 设为所选方法，用新的输出目录执行 `run`，即可得到可用于 `predict` 的模型与校准器。若已用测试集筛选模型，最终评价需另留独立数据。
+
+**怎样把结果交给合作者？**
+
+阅读报告可以直接共享 `report` 生成的自包含 HTML 或 PDF。复核计算时，附上统计表、配置文件、数据来源和提交号。普通 `run` 生成的 HTML 会引用同目录中的图片，打包时应保留这些图片。
+
 ## 参与和引用
 
-后续优先补充跨季节验证、重复空间验证和相关误差校准。引用时请注明 AtomCorrect contributors、实际版本或提交号及仓库地址。
+后续优先补充跨季节验证、跨区域迁移和相关误差校准。引用时请注明 AtomCorrect contributors、实际版本或提交号及仓库地址。
 
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)

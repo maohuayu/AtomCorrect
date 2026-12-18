@@ -11,6 +11,8 @@
 
 # AtomCorrect · v0.3.0 in development
 
+[Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
+
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
 ![Synthetic hourly PM₂.₅ correction](docs/assets/daylight.gif)
@@ -36,6 +38,8 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 **Reading the leaderboard**  
 By default, `compare` scores raw simulation, mean bias correction, linear regression and random forest. Learners share the same training rows and all methods share the same test pairs. The raw baseline stays in every ranking. A positive `rmse_gain` means RMSE fell relative to raw. Check MAE and signed bias as well, and reserve independent data for a final assessment after model selection.
 
+<a id="quick-demo"></a>
+
 ## Run the example
 
 Install this checkout with Python 3.10+. The published [v0.2.0](https://github.com/maohuayu/AtomCorrect/releases/tag/v0.2.0) predates these commands.
@@ -49,6 +53,41 @@ atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --outp
 
 Open `demo/results/report.html` or inspect `leaderboard.csv` and `comparison.png` in `demo/comparison/`. Use a fresh output directory each time. [Cross-validation and buffer rules](docs/quickstart.md#cross-validation)
 
+<a id="model-guide"></a>
+
+### What happens to missing hours?
+
+The offline demo simulates four stations for 30 days. The model provides 2,880 hourly values, while the observation file has 2,815 records. AtomCorrect keeps the 65 simulation-only rows on the timeline. A row can receive a prediction without contributing to the error statistics.
+
+| UTC block | Purpose | Simulated hours across sites | Valid pairs | Unpaired |
+|---|---|---:|---:|---:|
+| Jan 1–18 | Fit residuals | 1,728 | 1,697 | 31 |
+| Jan 19–24 | Calibrate intervals | 576 | 555 | 21 |
+| Jan 25–30 | Evaluate predictions | 576 | 563 | 13 |
+
+To verify these counts, compare `demo/results/alignment_audit.json` with `split_audit.csv`. The test prediction file has 576 rows. All four scores below use the 563 rows with observations.
+
+### Compare models on the same hours
+
+![RMSE for four methods in the synthetic demo](docs/assets/comparison.png)
+
+The mean correction removes a constant offset. Linear regression can also change the size of the correction with simulated concentration, temperature and time of day. The synthetic generator includes a linear relationship, so a small advantage over random forest here says little about a different emissions inventory or season.
+
+| Method | What it tests | What to inspect |
+|---|---|---|
+| Raw | The unmodified simulation | Bias direction and peak timing |
+| Mean bias | Whether a constant offset suffices | Remaining error at high concentrations |
+| Linear | Whether the required adjustment changes with inputs | Extrapolation beyond the training range |
+| Random forest | Whether nonlinear interactions improve predictions | Held-out sites and rare pollution episodes |
+| XGBoost (optional) | Whether boosted trees improve on the other baselines | Gains across folds under the same budget |
+
+To include XGBoost, install the extra from the repository root and supply the complete learner list. Raw simulation is included automatically.
+
+```bash
+python -m pip install -e ".[xgboost]"
+atomcorrect compare demo/config.yaml --models mean_bias linear random_forest xgboost --output extended
+```
+
 ### Train and reuse a model
 
 ```bash
@@ -61,6 +100,8 @@ Open `examples/results/report.html`. Use a fresh output path to rerun. The gener
 ```bash
 atomcorrect predict examples/results/model.joblib examples/simulation.csv predictions.csv --timezone UTC
 ```
+
+<a id="station-data"></a>
 
 ## Bring your own station data
 
@@ -100,6 +141,27 @@ atomcorrect run station.yaml
 
 Run from the configuration directory. Check `station_results/alignment_audit.json` before opening `station_results/report.html`. If pair counts are unexpectedly low, check time zones, leading zeros in station IDs and duplicate keys.
 
+<a id="grid-data"></a>
+
+### Working directly with CMAQ output
+
+For gridded simulations, the [IOAPI template](examples/config_ioapi.yaml) uses three files to convert a model field into station series. The observation CSV still supplies the reference concentrations.
+
+| Input | Required information | Check before fitting |
+|---|---|---|
+| CMAQ concentration file | Target variable, layer and TFLAG | Confirm the variable represents the intended mass concentration and units |
+| MCIP GRIDCRO2D | LAT and LON | Use the same domain and grid as the concentration file |
+| Station CSV | station_id, lat, lon | Keep IDs as strings and coordinates in decimal degrees |
+
+The template uses layer 0 and a maximum station-to-cell distance of 10 km. Replace the placeholder variable and file paths with your own. A distance violation stops extraction. Inspect the coordinates and domain before increasing the limit.
+
+```bash
+python -m pip install -e ".[netcdf]"
+atomcorrect run examples/config_ioapi.yaml
+```
+
+Supply your own grids and observations. Relative paths start at the YAML directory. For additional predictors such as temperature and humidity, prepare station CSVs first.
+
 ## Diagnostic reports
 
 Reuse a completed experiment without retraining. Compare site errors, daily detection, peak timing and interval coverage in HTML, PDF, Excel, CSV, SVG and PNG.
@@ -109,6 +171,33 @@ Reuse a completed experiment without retraining. Compare site errors, daily dete
 ```bash
 atomcorrect report examples/results --output review
 ```
+
+To reproduce the synthetic pages below, run `atomcorrect report demo/results --output demo_review`.
+
+<a id="read-report"></a>
+
+### Reading the diagnostic report
+
+These four pages come from the synthetic demo. Select a preview to inspect the full panel. The EPA report linked above uses a separate real-world dataset.
+
+| Overall performance | Interval coverage |
+|:---:|:---:|
+| [![Paired scores and residual autocorrelation](docs/assets/report-overview.png)](docs/assets/report-overview.png) | [![Bias and coverage across observed concentration bins](docs/assets/report-coverage.png)](docs/assets/report-coverage.png) |
+| **Episode detection** | **Peak timing and event phases** |
+| [![Daily event detection and hourly peaks](docs/assets/report-episodes.png)](docs/assets/report-episodes.png) | [![Peak timing and errors before and after the peak](docs/assets/report-phases.png)](docs/assets/report-phases.png) |
+
+### A lower peak error can leave the timing unchanged
+
+The synthetic report selects days with at least 20 paired hours and an observed daily mean of at least 75 µg/m³. These are demonstration settings. Consecutive qualifying days at one station form an episode. The chart highlights station 004, where the highest observed peak occurred. The table below uses **station 001** to illustrate a timing error that survives correction.
+
+| Jan 26–27, local time · 47 paired hours | Raw | Linear |
+|---|---:|---:|
+| Predicted peak (µg/m³) | 110.84 | 146.52 |
+| Peak bias relative to 150.53 µg/m³ | −39.69 | −4.00 |
+| Peak lag | +1 h | +1 h |
+| Episode RMSE (µg/m³) | 26.93 | 6.86 |
+
+Both predictions peak one hour after the observation. Peak bias compares the two maxima, even when they occur at different times. To inspect the error at the exact observed peak hour, use the peak row in `phases.csv`. For station 001 the raw error at that hour is −41.81 µg/m³.
 
 ## Real-data benchmark · EPA EQUATES
 
@@ -121,6 +210,37 @@ Across 146,032 paired station-hours at 76 California sites in Q1 2019, linear co
 ```bash
 python examples/equates/benchmark.py --output examples/results_equates
 ```
+
+<a id="cv-guide"></a>
+
+## How the validation folds work
+
+![Training and testing cells for time, space and joint holdouts](docs/assets/cv-design.png)
+
+Rows A–C represent station groups. Columns T0–T3 are successive time blocks. Each panel shows one fold before any optional gap or buffer. Green marks training data, orange marks test data and grey marks unused rows.
+
+| Design | Question | What the model can see |
+|---|---|---|
+| Rolling time | Can the same network predict a later period? | Earlier hours at all stations |
+| Spatial | Can a model transfer to held-out stations? | Other stations over the same dates |
+| Joint | Can a model transfer to new sites in a later period? | Earlier hours at other sites only |
+
+In the joint panel, group B is tested in T2. Training uses A and C in T0 and T1. Group B's earlier observations stay out, as do observations from A and C in T2. This separates two sources of information that may be available in a simpler holdout.
+
+### Try all three designs on the demo
+
+```bash
+atomcorrect cv demo/config.yaml --strategy time --folds 3 --gap-hours 24 --models linear --output rolling_demo
+atomcorrect cv demo/config.yaml --strategy space --folds 4 --models linear --output station_demo
+atomcorrect cv demo/config.yaml --strategy joint --folds 3 --models linear --output joint_demo
+```
+
+With four demo sites, four spatial folds leave out one station at a time. This covers all 2,815 valid pairs. Rolling and joint validation reserve the initial time block for training, leaving 2,108 test pairs each. For joint validation, `--folds 3` produces nine folds from three site groups and three test windows.
+
+**Choosing a gap or buffer**  
+`--gap-hours 24` removes training records in the 24 hours immediately before testing. For spatial or joint validation, add `--stations sites.csv --buffer-km 10` to exclude training sites within 10 km of any test site. Supply station_id, lat and lon in your own CSV. The synthetic generator supplies no geographic coordinates. Choose a radius that reflects network density and the intended application.
+
+Read site counts, UTC boundaries and paired counts in `fold_audit.csv` before interpreting `fold_metrics.csv`. A wider buffer leaves fewer training sites. The command fails if any fold lacks paired training or test data.
 
 ## Does correction transfer across sites and time?
 
@@ -144,6 +264,38 @@ Reproduce the table from the repository root. The heatmap uses `epa_cv/joint/fol
 python examples/equates/cross_validation.py --output epa_cv
 ```
 
+<a id="site-results"></a>
+
+### How many stations actually improved?
+
+![Change in joint validation RMSE for 76 California stations](docs/assets/sites-ranked.png)
+
+Each bar represents a site, ordered by linear RMSE minus raw RMSE. **36 stations improved and 40 worsened.** The largest improvement was 1.92 µg/m³ and the largest increase in error was 1.78 µg/m³.
+
+Individual stations contributed between 730 and 1,608 paired hours. Pooled RMSE averages squared errors over all records before taking the square root. The chart gives each site one bar. The pooled score answers a network-wide error question, while the site count shows how broadly the gains were distributed.
+
+### When does the direction of bias change?
+
+![California mean diurnal cycle and hourly bias in local time](docs/assets/local-hours.png)
+
+At 10 a.m. California time, the mean observed concentration was 6.37 µg/m³. Correction raised the raw mean from 4.64 to 6.32. At 4 a.m., the observed mean was 5.86 and correction raised 4.52 to 7.59, turning an underestimate into an overestimate.
+
+The right panel shows median signed error by local hour. Shading spans the 25th to 75th percentiles. A difference between mean curves on the left need not equal a median error on the right. Run this code after the EPA cross-validation command to reproduce the figure.
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+from atomcorrect import plot
+
+df = pd.read_csv("epa_cv/joint/predictions.csv", dtype={"station_id": str})
+fig, axes = plt.subplots(1, 2, figsize=(12, 4), layout="constrained")
+plot.diurnal_cycle(df, models=["raw", "linear"],
+                   timezone="America/Los_Angeles", ax=axes[0])
+plot.hourly_bias(df, models=["raw", "linear"],
+                 timezone="America/Los_Angeles", ax=axes[1])
+fig.savefig("local-hours.png", dpi=140)
+```
+
 ## Synthetic PM₂.₅ experiment
 
 Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leaves 563 paired station-hours for testing. The generator adds a linear bias plus noise, favouring linear regression. These results do not estimate real CMAQ performance.
@@ -158,6 +310,21 @@ Four fictional stations, 30 days, seed 42. The chronological 60/20/20 split leav
 The linear model’s nominal 90% interval covered 497/563 observations (88.28%), with a mean width of 22.43 µg/m³. Dependence and distribution shift can reduce coverage.
 
 Rebuild the overview and eight figures with `python examples/benchmark.py`. See the [generator](examples/generate_demo.py), [configuration](examples/config.yaml), [scores](docs/assets/benchmark.csv) and [episode analysis](docs/tutorials.md).
+
+<a id="interval-guide"></a>
+
+### How is the 90% prediction interval constructed?
+
+After fitting the model, sort the 555 absolute prediction errors from the independent calibration block. The demo takes the value at rank ⌈(555 + 1) × 0.90⌉ = 501, yielding a radius of 11.22 µg/m³. Add and subtract this radius from the corrected concentration and clip the lower endpoint at zero.
+
+| First test row · site 001, Jan 25 at 00:00 UTC | Concentration (µg/m³) |
+|---|---:|
+| Raw simulation | 37.34 |
+| Linear correction | 50.86 |
+| 90% prediction interval | 39.64–62.07 |
+| Observation | 39.65 |
+
+The observation sits just above the lower endpoint, so the interval covers it. Yet the raw prediction is closer to the observation for this hour. Assess point error and coverage separately. For each site, season or concentration range, report coverage alongside interval width and the number of usable pairs.
 
 ## Atmospheric plotting
 
@@ -188,8 +355,36 @@ Rebuild the overview and eight figures with `python examples/benchmark.py`. See 
 - **Evaluation** — RMSE, MAE, MB (prediction minus observation), NMB, Pearson r, R², interval coverage, width and coverage gap. See the [workflow and assumptions](docs/guide.md).
 - **Limits** — retrospective episode labels use observed daily means. Check forecast-time feature availability, units and grid identity. Single holdouts cannot establish causal mechanisms or guarantee subgroup coverage.
 
+<a id="output-guide"></a>
+
+## Output file reference
+
+| Task | File | What to check |
+|---|---|---|
+| Check alignment | `alignment_audit.json` | Missing observations, missing simulations and invalid values |
+| Review split boundaries | `split_audit.csv` | Start, end and valid pairs in each partition |
+| Trace an hourly correction | `test_predictions.csv` | Compare sim, obs, corrected and predicted_residual |
+| Find an unusual CV prediction | `predictions.csv` | Filter by fold, station_id and time |
+| Investigate episodes | `episodes.csv` and `phases.csv` | Peak bias, lag and error by phase |
+| Prepare figures | `statistics.xlsx`, SVG and PNG | Verify the numbers and choose vector or raster output |
+| Reproduce a run | `config.yaml` and `run_metadata.json` | Input hashes, dependencies, feature order and calibration radius |
+
+## Frequently asked questions
+
+**Why are so few observations paired?**
+
+Check the meaning of each timestamp. For example, 08:00 in Beijing and 00:00 UTC describe the same instant. Avoid shifting timestamps twice when an offset is already present. Check whether a spreadsheet changed station `001` to `1`. Resolve duplicate station-hours with an explicit aggregation rule before fitting.
+
+**Where is model.joblib after a comparison?**
+
+The compare and cv commands generate point predictions and scores. Set the YAML model field to your chosen learner and use run with a new output directory to save a model and calibrator for predict. Reserve fresh data for the final evaluation if you used the test results to choose a learner.
+
+**Which files should I send to a collaborator?**
+
+Share the self-contained HTML or PDF produced by report for review. Include tables, configuration, data provenance and the commit hash for replication. The simpler HTML from run references neighboring images, so keep those images alongside it.
+
 ## Contribute and cite
 
-Next priorities are multi-season validation, repeated spatial folds and calibration under dependence. Cite AtomCorrect contributors, the version or commit, and this repository.
+Next priorities are multi-season validation, geographic transfer and calibration under dependence. Cite AtomCorrect contributors, the version or commit, and this repository.
 
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Citation](docs/citation.md) · [CITATION.cff](CITATION.cff) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
