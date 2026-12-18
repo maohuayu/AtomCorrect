@@ -1,4 +1,4 @@
-[![AtomCorrect — Atmospheric Model Correction Toolkit](docs/assets/breeze.gif)](docs/assets/logo.png)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/breeze.gif)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/logo.png)
 
 [![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypi.org/project/atomcorrect/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](pyproject.toml)
@@ -9,20 +9,20 @@
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
-# AtomCorrect · v0.4.0
+# AtomCorrect · v0.4.1
 
-**v0.4.0** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](docs/panel.md)
+**v0.4.1** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](docs/panel.md)
 
 [快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
-![合成 PM₂.₅ 逐小时订正过程](docs/assets/daylight.gif)
+![合成 PM₂.₅ 逐小时订正过程](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/daylight.gif)
 
-合成示例 · 001 站，1 月 25–27 日。橙线为线性订正结果。查看[四种方法对比](docs/assets/overview.png)
+合成示例 · 001 站，1 月 25–27 日。橙线为线性订正结果。查看[四种方法对比](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/overview.png)
 
 <picture>
-  <img width="100%" alt="数据对齐、独立验证、残差订正、区间校准、科研绘图与诊断报告" src="docs/assets/features-zh-light.svg">
+  <img width="100%" alt="数据对齐、独立验证、残差订正、区间校准、科研绘图与诊断报告" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/features-zh-light.svg">
 </picture>
 
 时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
@@ -46,7 +46,7 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 使用 Python 3.10 或更高版本安装 AtomCorrect。
 
 ```bash
-python -m pip install atomcorrect==0.4.0
+python -m pip install atomcorrect==0.4.1
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
@@ -70,7 +70,7 @@ atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --outp
 
 ### 在同一批小时上比较模型
 
-![合成数据上四种方法的 RMSE 排名](docs/assets/comparison.png)
+![合成数据上四种方法的 RMSE 排名](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/comparison.png)
 
 均值偏差订正给所有小时加上同一个偏移量。线性回归还能根据模拟浓度、气温和时刻调整订正幅度。示例数据本身包含线性关系，因此线性回归略优于随机森林的结果不能直接推广到其他排放情景或季节。
 
@@ -183,9 +183,9 @@ atomcorrect report examples/results --output review
 
 | 整体表现 | 区间覆盖率 |
 |:---:|:---:|
-| [![配对评价与残差自相关](docs/assets/report-overview.png)](docs/assets/report-overview.png) | [![不同观测浓度下的偏差和覆盖率](docs/assets/report-coverage.png)](docs/assets/report-coverage.png) |
+| [![配对评价与残差自相关](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-overview.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-overview.png) | [![不同观测浓度下的偏差和覆盖率](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-coverage.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-coverage.png) |
 | **污染过程识别** | **峰值时刻与过程分段** |
-| [![污染日识别及逐小时峰值](docs/assets/report-episodes.png)](docs/assets/report-episodes.png) | [![峰值时间及峰前峰后误差](docs/assets/report-phases.png)](docs/assets/report-phases.png) |
+| [![污染日识别及逐小时峰值](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-episodes.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-episodes.png) | [![峰值时间及峰前峰后误差](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-phases.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-phases.png) |
 
 ### 峰值浓度更接近了，峰值时间呢？
 
@@ -206,7 +206,7 @@ atomcorrect report examples/results --output review
 
 [实验设计与结果](docs/equates.md) · [数据来源与复现](examples/equates/README.md)
 
-![California CMAQ and AQS benchmark](docs/assets/equates.png)
+![California CMAQ and AQS benchmark](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/equates.png)
 
 ```bash
 python examples/equates/benchmark.py --output examples/results_equates
@@ -216,7 +216,7 @@ python examples/equates/benchmark.py --output examples/results_equates
 
 ## 交叉验证如何切分数据
 
-![时间、空间和联合验证的训练集与测试集示意](docs/assets/cv-design.png)
+![时间、空间和联合验证的训练集与测试集示意](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/cv-design.png)
 
 A–C 代表三组站点，T0–T3 代表先后四个时段。每幅图展示其中一折，暂未加入额外的时间间隔或空间缓冲区。绿色为训练集，橙色为测试集，灰色为该折排除的记录。
 
@@ -254,7 +254,7 @@ atomcorrect cv demo/config.yaml --strategy joint --folds 3 --models linear --out
 
 单位为 µg/m³。表中指标由各折测试样本合并计算。空间验证包含更早的日期，宜在同一行内比较订正前后结果。
 
-![加州九折联合验证中线性订正引起的 RMSE 和 MAE 变化](docs/assets/joint-errors.png)
+![加州九折联合验证中线性订正引起的 RMSE 和 MAE 变化](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/joint-errors.png)
 
 每格表示**线性订正误差减去原始误差**，青绿色表示改善，橙色表示误差增大。第一时段三组站点的 RMSE 均下降，第二时段却全部上升。虽然合并后的 RMSE 降低，9 折中有 8 折的 MAE 上升。若关心典型小时的误差，单看 RMSE 排名会漏掉这个变化。
 
@@ -268,7 +268,7 @@ python examples/equates/cross_validation.py --output epa_cv
 
 ### 总体 RMSE 降低，有多少站点实际受益？
 
-![加州 76 个站点的联合验证 RMSE 变化](docs/assets/sites-ranked.png)
+![加州 76 个站点的联合验证 RMSE 变化](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/sites-ranked.png)
 
 每根柱对应一个站点，按线性订正后的 RMSE 减去原始 RMSE 从小到大排列。**36 个站点改善，40 个站点误差增大**。改善最大的站点降低了 1.92 µg/m³，误差增幅最大的站点增加了 1.78 µg/m³。
 
@@ -276,7 +276,7 @@ python examples/equates/cross_validation.py --output epa_cv
 
 ### 加州各时段的订正方向
 
-![按加州当地时间绘制的平均日变化和逐时偏差](docs/assets/local-hours.png)
+![按加州当地时间绘制的平均日变化和逐时偏差](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/local-hours.png)
 
 左图按加州当地时间汇总浓度均值。上午 10 点，观测均值为 6.37 µg/m³，原始模拟为 4.64，订正后为 6.32。凌晨 4 点，观测均值为 5.86，订正却将 4.52 提高到了 7.59，同样的向上调整在这个时段造成了高估。
 
@@ -332,9 +332,9 @@ fig.savefig("local-hours.png", dpi=140)
 
 | 合成数据 · 诊断图 | 合成数据 · 对比图 |
 |:---:|:---:|
-| [![逐小时浓度](docs/assets/series.png)](docs/assets/series.png)<br>逐小时浓度 | [![观测与预测](docs/assets/density.png)](docs/assets/density.png)<br>观测与预测 |
-| [![区间校准](docs/assets/calibration.png)](docs/assets/calibration.png)<br>区间校准 | [![模型表现](docs/assets/skill.png)](docs/assets/skill.png)<br>模型表现 |
-| [![时间变化](docs/assets/cycles.png)](docs/assets/cycles.png)<br>时间变化 | [![空间分布](docs/assets/field.png)](docs/assets/field.png)<br>空间分布 |
+| [![逐小时浓度](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/series.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/series.png)<br>逐小时浓度 | [![观测与预测](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/density.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/density.png)<br>观测与预测 |
+| [![区间校准](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/calibration.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/calibration.png)<br>区间校准 | [![模型表现](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/skill.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/skill.png)<br>模型表现 |
+| [![时间变化](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/cycles.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/cycles.png)<br>时间变化 | [![空间分布](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/field.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/field.png)<br>空间分布 |
 
 
 ## 从分散脚本到可复现实验
@@ -347,7 +347,7 @@ fig.savefig("local-hours.png", dpi=140)
 | 追溯历史实验 | 输入哈希、依赖版本、YAML、模型与校准器 |
 
 <picture>
-  <img width="100%" alt="配对数据、划分样本、拟合残差、评估订正" src="docs/assets/workflow-zh-light.svg">
+  <img width="100%" alt="配对数据、划分样本、拟合残差、评估订正" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/workflow-zh-light.svg">
 </picture>
 
 - **输入**　站点 CSV 需提供 station_id、time 及 sim 或 obs。安装 netcdf 扩展可读取 [CMAQ IOAPI](examples/config_ioapi.yaml) 并提取最近网格。

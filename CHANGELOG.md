@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-18
+
+- Use absolute GitHub raw URLs for the README banner and figures on PyPI. No changes to model behavior or public APIs.
+
 ## 0.4.0 — 2026-12-18
 
 - Resample aligned hourly station panels with bounded batches using paired_bootstrap(timestamps=...). Solar weekend flags now follow local mean solar dates.
