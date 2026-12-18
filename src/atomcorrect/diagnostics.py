@@ -1,12 +1,13 @@
-"""Test-period diagnostics and publication-friendly figures."""
+"""Test-period diagnostics and publication-friendly figures (headless-safe OO Matplotlib)."""
 
 import pandas as pd
+from matplotlib.figure import Figure
 
 from .assessment import detect_episodes
 from .metrics import metrics
 
 
-def summarize(test, threshold, timezone, min_hours):
+def summarize(test, threshold, timezone, min_hours, coverage=None):
     rows = []
 
     def append(group, name, f):
@@ -15,12 +16,13 @@ def summarize(test, threshold, timezone, min_hours):
             return
         for method, col in [("raw", "sim"), ("corrected", "corrected")]:
             extra = (f.lower, f.upper) if method == "corrected" else (None, None)
+            cov = coverage if method == "corrected" else None
             rows.append(
                 {
                     "group": group,
                     "label": str(name),
                     "method": method,
-                    **metrics(f.obs, f[col], *extra),
+                    **metrics(f.obs, f[col], *extra, coverage=cov),
                 }
             )
 
@@ -34,7 +36,7 @@ def summarize(test, threshold, timezone, min_hours):
         append("season", season, t.loc[(local.dt.month % 12) // 3 == i])
     append("hourly_concentration", f"<{threshold:g}", t.loc[t.obs < threshold])
     append("hourly_concentration", f">={threshold:g}", t.loc[t.obs >= threshold])
-    t["local_day"] = t.time.dt.tz_convert(timezone).dt.strftime("%Y-%m-%d")
+    t["local_day"] = local.dt.strftime("%Y-%m-%d")
     daily = detect_episodes(
         test, threshold=threshold, timezone=timezone, min_hours=min_hours
     ).rename(columns={"obs": "mean"})
@@ -50,10 +52,10 @@ def summarize(test, threshold, timezone, min_hours):
 
 
 def plots(test, output, unit):
-    import matplotlib.pyplot as plt
-
+    """Render evaluation figures via Matplotlib's Figure OO API (no GUI backend required)."""
     f = test.loc[test.obs.notna()]
-    fig, ax = plt.subplots(figsize=(6, 5))
+    fig = Figure(figsize=(6, 5), layout="constrained")
+    ax = fig.subplots()
     ax.scatter(f.obs, f.sim, s=6, alpha=0.28, label="Raw", color="#778da9")
     ax.scatter(f.obs, f.corrected, s=6, alpha=0.28, label="Corrected", color="#087f8c")
     hi = max(1, float(f[["obs", "sim", "corrected"]].max().max()))
@@ -65,12 +67,12 @@ def plots(test, output, unit):
         ylim=(0, hi),
     )
     ax.legend(frameon=False)
-    fig.tight_layout()
     fig.savefig(output / "scatter.png", dpi=200)
-    plt.close(fig)
+
     sid = f.groupby("station_id").size().idxmax()
     s = test.loc[test.station_id == sid].sort_values("time")
-    fig, ax = plt.subplots(figsize=(10, 4))
+    fig = Figure(figsize=(10, 4), layout="constrained")
+    ax = fig.subplots()
     ax.fill_between(
         s.time,
         s.lower,
@@ -88,6 +90,4 @@ def plots(test, output, unit):
     ax.set(title=f"Test period — station {sid}", ylabel=unit, xlabel="UTC")
     ax.legend(frameon=False, ncol=2)
     fig.autofmt_xdate()
-    fig.tight_layout()
     fig.savefig(output / "timeseries.png", dpi=200)
-    plt.close(fig)

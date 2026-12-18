@@ -1,10 +1,16 @@
 # Changelog
 
-## 0.3.0 — Unreleased
+## 0.4.0 — Unreleased
 
-- Added an offline demo, shared-pair model rankings and a comparison plot.
-- Added expanding temporal, buffered spatial and crossed joint validation with per-fold audits.
-- Added a reproducible California repeated-validation example.
+- Resample aligned hourly station panels with bounded batches using paired_bootstrap(timestamps=...). Solar weekend flags now follow local mean solar dates.
+
+- Added DataFrame-first Python APIs (`fit_experiment`, `compare_frame`, `predict_frame`) alongside YAML/CLI workflows, plus optional Parquet station input.
+- Vectorized timezone normalization in `io.timestamps` and `BallTree` Haversine nearest-grid extraction in `cmaq_grid` with multi-file/glob concentration inputs and MCIP `met_path` meteorological covariates.
+- Added local/solar diurnal phase encoding, `sim × hour` multiplicative interactions, weekend indicators, and robust/L1 regressors (`ridge`, `huber`, `median`, `hist_gbm`).
+- Added heteroscedastic `NormalizedConformal` and `ConformalizedQuantile` (CQR) interval calibrators, `winkler_score`, and moving-block `paired_bootstrap` confidence intervals.
+- Enhanced `compare` and `cv` with `mae_gain`, `sites_improved_pct`, `fold_rmse_std`, custom `estimators`, and `group_col` grid-cell/cluster spatial holdouts.
+- Unified single-source package version metadata, added `py.typed` (PEP 561), inherited training defaults and `--column` mapping in `atomcorrect predict`, ensured headless-safe Matplotlib rendering on Windows, and expanded CI across Linux and Windows.
+- Added an offline demo, shared-pair model rankings, comparison plot, and reproducible California repeated-validation example.
 
 ## 0.2.0 — 2026-12-17
 

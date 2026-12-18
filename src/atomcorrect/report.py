@@ -161,9 +161,12 @@ def _pages(f, tables, models, unit, timezone, threshold, min_hours, coverage):
     bx.set_ylim(-0.03, 1.03)
     bx.yaxis.set_major_formatter(PercentFormatter(1))
     if "picp" in all_rows:
+        cols = ["model", "interval_n", "picp", "mpiw", "coverage_gap"]
+        if "winkler" in all_rows.columns:
+            cols.append("winkler")
         _table(
             fig,
-            all_rows[["model", "interval_n", "picp", "mpiw", "coverage_gap"]].head(6),
+            all_rows[cols].head(6),
             [0.06, 0.14, 0.88, 0.19],
         )
     else:
@@ -358,7 +361,7 @@ def write_report(
         stage = Path(tmp)
         _render(stage, tables, f, models, unit, title, settings)
         for item in stage.iterdir():
-            item.rename(folder / item.name)
+            item.replace(folder / item.name)
     return folder
 
 
