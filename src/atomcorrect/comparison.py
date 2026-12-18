@@ -66,9 +66,11 @@ def compare(config, output, *, models=None, strategy=None, n_splits=3,
             raise ValueError(f"Fold {i} has no paired training or test rows")
         for label, mask in (("train", tr), ("test", te), ("excluded", ~(tr | te))):
             part = data.loc[mask]
-            counts.append(dict(fold=i, role=label, rows=len(part), paired=part.obs.count(),
-                               sites=part.station_id.nunique(), start=part.time.min(),
-                               end=part.time.max()))
+            counts.append({
+                "fold": i, "role": label, "rows": len(part),
+                "paired": part.obs.count(), "sites": part.station_id.nunique(),
+                "start": part.time.min(), "end": part.time.max(),
+            })
         pred = data.loc[test, ["time", "station_id", "obs", "sim"]].rename(
             columns={"sim": "raw"})
         pred["fold"] = i
@@ -87,9 +89,12 @@ def compare(config, output, *, models=None, strategy=None, n_splits=3,
     board["rmse_gain"] = board.loc[board.model == "raw", "rmse"].iloc[0] - board.rmse
     board.insert(0, "rank", board.rmse.rank(method="min").astype(int))
     unit = cfg.get("unit", "ug/m3")
-    meta = dict(strategy=strategy or "holdout", folds=len(predictions), seed=seed,
-                models=list(names), unit=unit, gap_hours=gap_hours, buffer_km=buffer_km,
-                alignment=audit, inputs=[dict(file=p.name, sha256=_sha(p)) for p in paths])
+    meta = {
+        "strategy": strategy or "holdout", "folds": len(predictions), "seed": seed,
+        "models": list(names), "unit": unit, "gap_hours": gap_hours,
+        "buffer_km": buffer_km, "alignment": audit,
+        "inputs": [{"file": p.name, "sha256": _sha(p)} for p in paths],
+    }
     out.mkdir(parents=True)
     (out / "config.yaml").write_bytes(config.read_bytes())
     (out / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

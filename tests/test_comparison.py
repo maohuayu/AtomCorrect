@@ -58,6 +58,6 @@ class ComparisonTests(TestCase):
         for tr, te in folds(self.data, "space", 4, stations=path, buffer_km=1):
             if self.data[te].station_id.iloc[0] in ("001", "002"):
                 self.assertEqual(set(self.data[tr].station_id), {"003", "004"})
-        for options in (dict(n_splits=1), dict(gap_hours=-1), dict(buffer_km=2)):
+        for options in ({"n_splits": 1}, {"gap_hours": -1}, {"buffer_km": 2}):
             with self.assertRaises(ValueError):
                 list(folds(self.data, "joint", **options))
