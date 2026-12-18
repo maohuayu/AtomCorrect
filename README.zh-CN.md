@@ -9,7 +9,9 @@
 
 [English](README.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [科研绘图](docs/plotting.md)
 
-# AtomCorrect · v0.3.0 开发版
+# AtomCorrect · v0.4.0 开发版
+
+**v0.4.0 预览** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](docs/panel.md)
 
 [快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
 
@@ -50,7 +52,7 @@ atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
 ```
 
-打开 `demo/results/report.html` 查看示例，或查看 `demo/comparison/leaderboard.csv` 和 `comparison.png`。排行榜按合并测试样本的 RMSE 排序。交叉验证支持滚动时间、分站留出和时空联合验证。每次使用新目录。[切分规则与缓冲区](docs/quickstart.md#cross-validation)
+打开 `demo/results/report.html` 查看示例，或查看 `demo/comparison/` 与 `./ranking/` 下的 `leaderboard.csv`（含 `rmse_gain`、`mae_gain` 与受益站点占比 `sites_improved_pct`）和 `comparison.png`。排行榜按合并测试样本的 RMSE 排序。交叉验证支持滚动时间、分站/分网格留出和时空联合验证。每次使用新目录。[切分规则与缓冲区](docs/quickstart.md#cross-validation)
 
 <a id="model-guide"></a>
 

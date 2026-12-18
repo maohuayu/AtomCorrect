@@ -201,7 +201,9 @@ def diagnose(
     def add(kind, label, g):
         for m in models:
             limits = [g[c] for c in intervals.get(m, [])]
-            values = air_metrics(g.obs, g[m], *limits)
+            values = air_metrics(
+                g.obs, g[m], *limits, coverage=coverage if limits else None
+            )
             if limits:
                 values["coverage_gap"] = values["picp"] - coverage
             results.append({"group": kind, "label": str(label), "model": m, **values})

@@ -51,13 +51,26 @@ def timed(data, columns, timezone):
 
 def axes(ax, title, polar=False) -> Axes:
     if ax is None:
-        import matplotlib.pyplot as plt
+        gui_errors: tuple[type[BaseException], ...] = (ImportError, RuntimeError, OSError)
+        try:
+            import tkinter
 
-        _, ax = plt.subplots(
-            figsize=(6.2, 4.5),
-            layout="constrained",
-            subplot_kw={"projection": "polar"} if polar else {},
-        )
+            gui_errors = (*gui_errors, tkinter.TclError)
+        except ImportError:
+            pass
+        try:
+            import matplotlib.pyplot as plt
+
+            _, ax = plt.subplots(
+                figsize=(6.2, 4.5),
+                layout="constrained",
+                subplot_kw={"projection": "polar"} if polar else {},
+            )
+        except gui_errors:
+            from matplotlib.figure import Figure
+
+            fig = Figure(figsize=(6.2, 4.5), layout="constrained")
+            ax = fig.add_subplot(projection="polar" if polar else None)
     if (ax.name == "polar") != polar:
         raise ValueError("Expected polar axes" if polar else "Expected Cartesian axes")
     ax.set_title(

@@ -9,7 +9,9 @@
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Notebook](examples/tutorial.ipynb) · [API](docs/api.md) · [Gallery](docs/tutorials.md) · [Plotting](docs/plotting.md)
 
-# AtomCorrect · v0.3.0 in development
+# AtomCorrect · v0.4.0 in development
+
+**v0.4.0 preview** · Multi-file CMAQ and MCIP input, grid-group holdouts and adaptive intervals. [Panel bootstrap and migration notes](docs/panel.md)
 
 [Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
 
@@ -51,7 +53,7 @@ atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
 ```
 
-Open `demo/results/report.html` or inspect `leaderboard.csv` and `comparison.png` in `demo/comparison/`. Use a fresh output directory each time. [Cross-validation and buffer rules](docs/quickstart.md#cross-validation)
+Open `demo/results/report.html`, `demo/comparison/leaderboard.csv`, or `ranking/leaderboard.csv` and `comparison.png`. Use a fresh output directory each time. [Cross-validation and buffer rules](docs/quickstart.md#cross-validation)
 
 <a id="model-guide"></a>
 
