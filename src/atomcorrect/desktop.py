@@ -12,11 +12,11 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import pandas as pd  # noqa: E402
-import yaml  # noqa: E402
+import pandas as pd
+import yaml
 
-from atomcorrect.demo import generate  # noqa: E402
-from atomcorrect.pipeline import run  # noqa: E402
+from atomcorrect.demo import generate
+from atomcorrect.pipeline import run
 
 LOCK = threading.Lock()
 PAGE = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
@@ -183,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
                 ]:
                     base = root if name.endswith(".zip") else folder / "results"
                     self.server.downloads[path + name] = (base / name, mime)
-        except Exception as exc:
+        except (ValueError, TypeError, KeyError, OSError, RuntimeError, yaml.YAMLError) as exc:
             return self.send(str(exc).encode(), status=400)
         self.send(json.dumps({"path": path, "rows": json.loads(rows)}).encode(), "application/json")
 
