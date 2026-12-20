@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-12-20
+
+- Launch the local Chinese station interface with `atomcorrect-desktop` or the Windows source launcher.
+- Run synthetic or paired CSV experiments with four correction models, inspect held-out metrics and plots, and download results including the input files.
+
 ## 0.4.2 — 2026-12-18
 
 - Preserve longitude for solar station input and prediction. Fix PyPI documentation links and expand the Python API guide.
