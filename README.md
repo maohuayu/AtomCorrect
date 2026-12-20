@@ -9,9 +9,9 @@
 
 [简体中文](https://github.com/maohuayu/AtomCorrect/blob/main/README.zh-CN.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [Plotting](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
-# AtomCorrect · v0.4.2
+# AtomCorrect · v0.5.0
 
-**v0.4.2** · Multi-file CMAQ and MCIP input, grid-group holdouts and adaptive intervals. [Panel bootstrap and migration notes](https://github.com/maohuayu/AtomCorrect/blob/main/docs/panel.md)
+**v0.5.0** · Run station correction locally with a Chinese browser interface, compare held-out scores and export plots.
 
 [Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
 
@@ -30,6 +30,13 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 ## AtomCorrect Desktop · Chinese interface
 
 [![Illustrated desktop preview with synthetic station data and held-out scores](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)
+
+Run these commands to open the interface locally. Save the results before stopping the server with Ctrl+C.
+
+```bash
+python -m pip install atomcorrect==0.5.0
+atomcorrect-desktop
+```
 
 [Download the source ZIP](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip), extract it and double-click `Start-AtomCorrect.cmd` on Windows. Python 3.10+ and internet access are required for initial setup. Select **运行订正** to run the synthetic example locally or import two station CSVs.
 
@@ -53,7 +60,7 @@ By default, `compare` scores raw simulation, mean bias correction, linear regres
 Install AtomCorrect with Python 3.10 or newer.
 
 ```bash
-python -m pip install atomcorrect==0.4.2
+python -m pip install atomcorrect==0.5.0
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint

@@ -9,9 +9,9 @@
 
 [English](https://github.com/maohuayu/AtomCorrect/blob/main/README.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [科研绘图](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
-# AtomCorrect · v0.4.2
+# AtomCorrect · v0.5.0
 
-**v0.4.2** · 支持多文件 CMAQ 与 MCIP 数据、同网格站点整组留出和自适应预测区间。[多站点重采样与迁移说明](https://github.com/maohuayu/AtomCorrect/blob/main/docs/panel.md)
+**v0.5.0** · 新增本地图形界面，支持站点 CSV 导入、模型选择、独立测试和结果下载。
 
 [快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
 
@@ -30,6 +30,13 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 ## AtomCorrect Desktop · 中文图形界面
 
 [![站点订正界面示意，展示合成数据的测试指标与逐小时曲线](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)
+
+安装后运行以下命令，浏览器会打开本机界面。下载结果后按 Ctrl+C 停止服务。
+
+```bash
+python -m pip install atomcorrect==0.5.0
+atomcorrect-desktop
+```
 
 Windows 用户可[下载源码](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip)，解压后双击 `Start-AtomCorrect.cmd`。首次启动需要 Python 3.10+ 和网络连接。点击**运行订正**即可体验合成示例，也可以导入模拟和观测两份 CSV，在本机完成订正。
 
@@ -52,7 +59,7 @@ Windows 用户可[下载源码](https://github.com/maohuayu/AtomCorrect/archive/
 使用 Python 3.10 或更高版本安装 AtomCorrect。
 
 ```bash
-python -m pip install atomcorrect==0.4.2
+python -m pip install atomcorrect==0.5.0
 atomcorrect demo --output demo
 atomcorrect compare demo/config.yaml --models linear mean_bias --output ranking
 atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --output joint
