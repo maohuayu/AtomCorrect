@@ -27,6 +27,12 @@ Synthetic example · Site 001, 25–27 January. Orange shows linear correction. 
 
 A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
 
+## AtomCorrect Desktop · Chinese interface
+
+[![Illustrated desktop preview with synthetic station data and held-out scores](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)
+
+[Download the source ZIP](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip), extract it and double-click `Start-AtomCorrect.cmd` on Windows. Python 3.10+ and internet access are required for initial setup. Select **运行订正** to run the synthetic example locally or import two station CSVs.
+
 ## Choose a command by research question
 
 | Question | Command | Where to look |
