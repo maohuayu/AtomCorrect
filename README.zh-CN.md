@@ -27,6 +27,12 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
 
+## AtomCorrect Desktop · 中文图形界面
+
+[![站点订正界面示意，展示合成数据的测试指标与逐小时曲线](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)
+
+Windows 用户可[下载源码](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip)，解压后双击 `Start-AtomCorrect.cmd`。首次启动需要 Python 3.10+ 和网络连接。点击**运行订正**即可体验合成示例，也可以导入模拟和观测两份 CSV，在本机完成订正。
+
 ## 按研究问题选择命令
 
 | 研究问题 | 命令 | 优先查看 |
