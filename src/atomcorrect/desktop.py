@@ -1,5 +1,7 @@
 """Local AtomCorrect station interface. Run atomcorrect-desktop, Ctrl+C to stop."""
 
+import csv
+import io
 import json
 import secrets
 import shutil
@@ -12,11 +14,12 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import numpy as np
 import pandas as pd
 import yaml
 
 from atomcorrect.demo import generate
-from atomcorrect.pipeline import run
+from atomcorrect.pipeline import RESERVED_COLUMNS, run
 
 LOCK = threading.Lock()
 PAGE = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
@@ -34,6 +37,8 @@ button{cursor:pointer;background:#007c71;color:white;font-weight:600;margin-top:
 svg,img{width:100%}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px}
 td,th{padding:9px 3px;border-bottom:1px solid #dfebea}td:first-child,th:first-child{text-align:left}
 tr:last-child td{color:#007c71;font-weight:600}a{display:inline-block;margin:14px 16px 0 0}
+input[type=checkbox]{display:inline;width:auto;accent-color:#007c71;margin-right:8px}
+#choices{max-height:220px;overflow:auto;overflow-wrap:anywhere}#choices label{margin:4px 0}
 #status{overflow-wrap:anywhere;margin-top:12px;color:#995114}
 @media(max-width:780px){article{grid-template-columns:1fr}section,main{padding:14px}}
 </style>
@@ -47,8 +52,10 @@ tr:last-child td{color:#007c71;font-weight:600}a{display:inline-block;margin:14p
 <label>模拟时区<select id="st"><option>UTC</option><option>Asia/Shanghai</option></select></label>
 <label>观测数据 · station_id,time,obs<input id="obs" type="file" accept=".csv"></label>
 <label>观测时区<select id="ot"><option>Asia/Shanghai</option><option>UTC</option></select></label>
-<label>模拟表附加特征（可选）<input id="features" placeholder="temperature,wind"></label>
-<small>UTF-8，两表合计 ≤ 100 MiB。仅填写预测时可用的数值列。</small></div>
+<b>附加输入变量（可多选）</b>
+<div><small id="hint" role="status">选择模拟 CSV 后显示数值列，例如降水量、风速、气压。</small></div>
+<div id="choices"></div>
+<small>模型默认使用 sim 和小时周期。只勾选预测时已知的变量，避免使用观测衍生量。两表均为 UTF-8，合计 ≤ 100 MiB。</small></div>
 <label>污染物 · µg/m³<select id="poll"><option>PM₂.₅</option><option>PM₁₀</option><option>O₃</option><option>NO₂</option><option>SO₂</option></select></label>
 <label>订正模型<select id="model"><option value="linear">线性回归</option><option value="ridge">岭回归</option>
 <option value="mean_bias">平均偏差</option><option value="random_forest">随机森林</option></select></label>
@@ -68,16 +75,46 @@ tr:last-child td{color:#007c71;font-weight:600}a{display:inline-block;margin:14p
 <small>结果包包含输入数据，请妥善保存。停止本地服务后临时结果将清除。</small></div></section></article></main>
 <script>
 const el=id=>document.getElementById(id), val=id=>el(id).value;
-el('source').onchange=()=>el('files').hidden=val('source')==='demo';
+let ready=null, running=false;
+const boxes=()=>Array.from(el('choices').querySelectorAll('input'));
+function refresh(){
+ const demo=val('source')==='demo', bias=val('model')==='mean_bias';
+ el('files').hidden=demo;
+ el('choices').hidden=bias;
+ el('hint').textContent=bias?'平均偏差模型不使用附加变量。':
+ ready? (boxes().length?'已选 '+boxes().filter(x=>x.checked).length+' / '+boxes().length+' 个数值变量':'没有可选数值列，可直接运行。'):
+ (el('sim').files.length?'正在读取模拟表…':'选择模拟 CSV 后显示数值列，例如降水量、风速、气压。');
+ el('go').disabled=running||(!demo&&!!el('sim').files.length&&!ready);
+}
+for(const id of ['source','model','choices'])el(id).onchange=refresh;
+el('sim').onchange=async()=>{
+ const file=el('sim').files[0];
+ ready=null;el('choices').replaceChildren();el('status').textContent='';refresh();
+ if(!file)return;
+ try{
+ if(file.size>104857600)throw Error('文件超过 100 MiB。');
+ const res=await fetch('columns',{method:'POST',body:file});
+ if(!res.ok)throw Error(await res.text());
+ const names=await res.json();
+ if(file!==el('sim').files[0])return;
+ for(const name of names){
+ const label=document.createElement('label'), box=document.createElement('input');
+ box.type='checkbox';box.value=name;label.append(box,name);el('choices').append(label);
+ }
+ ready=file;refresh();
+ }catch(err){if(file===el('sim').files[0]){
+ el('sim').value='';refresh();el('status').textContent=err.message;
+ }}
+};
 el('setup').onsubmit=async e=>{
  e.preventDefault();
  const demo=val('source')==='demo', a=el('sim').files[0], b=el('obs').files[0];
- el('go').disabled=true; el('status').textContent='正在匹配、训练并生成图表…';
+ running=true;refresh(); el('status').textContent='正在匹配、训练并生成图表…';
  el('result').hidden=true; el('intro').hidden=false;
  try{
  if(!demo&&(!a||!b))throw Error('请选择模拟和观测两份 CSV。');
  const cfg={demo,model:val('model'),poll:val('poll'),threshold:+val('threshold'),st:val('st'),ot:val('ot'),
- features:val('features'),size:demo?0:a.size};
+ features:val('model')==='mean_bias'?[]:demo?['temperature']:boxes().filter(x=>x.checked).map(x=>x.value),size:demo?0:a.size};
  const body=new Blob(demo?[]:[a,b]);
  if(body.size>104857600)throw Error('文件合计超过 100 MiB。');
  const res=await fetch('run',{method:'POST',headers:{'X-Settings':encodeURIComponent(JSON.stringify(cfg))},body});
@@ -89,14 +126,35 @@ el('setup').onsubmit=async e=>{
  tr.insertCell().textContent=r.method==='raw'?'原始':'订正';
  for(const k of ['rmse','mae','mb','r'])tr.insertCell().textContent=r[k]===null?'—':r[k].toFixed(3);
  }
- el('caption').textContent=[demo?'合成示例':'导入数据',cfg.poll,cfg.model,'有效样本 '+rows[0].n].join(' · ');
+ el('caption').textContent=[demo?'合成示例':'导入数据',cfg.poll,cfg.model,'附加变量 '+(cfg.features.join('、')||'无'),'有效样本 '+rows[0].n].join(' · ');
  el('series').src=path+'timeseries.png';el('scatter').src=path+'scatter.png';
  el('zip').href=path+'results.zip';el('csv').href=path+'test_predictions.csv';
  el('intro').hidden=true;el('result').hidden=false;el('status').textContent='';
  }catch(err){el('status').textContent=err.message}
- finally{el('go').disabled=false}
+ finally{running=false;refresh()}
 };
 </script></html>"""
+
+
+def numeric_columns(data):
+    """Offer only usable simulation predictors, retaining original header spelling."""
+    stream = io.BytesIO(data)
+    with io.TextIOWrapper(stream, encoding="utf-8-sig", newline="") as text:
+        names = next((row for row in csv.reader(text) if row), [])
+    if not {"station_id", "time", "sim"}.issubset(names):
+        raise ValueError("模拟 CSV 需要 station_id、time、sim 三列")
+    if len(set(names)) != len(names) or any(not name.strip() for name in names):
+        raise ValueError("请修正重复或空白列名")
+    frame = pd.read_csv(io.BytesIO(data))
+    result = []
+    for name in names:
+        if name.casefold() in RESERVED_COLUMNS:
+            continue
+        values = frame[name].dropna()
+        numbers = pd.to_numeric(values, errors="coerce")
+        if len(values) and np.isfinite(numbers).all():
+            result.append(name)
+    return result
 
 
 def experiment(folder, settings, data):
@@ -115,9 +173,9 @@ def experiment(folder, settings, data):
             "path": "observations.csv",
             "timezone": "Asia/Shanghai" if demo else settings["ot"],
         },
-        "features": ["temperature"] if demo else [
-            x.strip() for x in settings["features"].split(",") if x.strip()
-        ],
+        "features": [] if settings["model"] == "mean_bias" else (
+            ["temperature"] if demo else settings.get("features", [])
+        ),
         "model": settings["model"],
         "daily_threshold": settings["threshold"],
         "split": {"train_fraction": 0.6, "calibration_fraction": 0.2},
@@ -125,7 +183,7 @@ def experiment(folder, settings, data):
         "output": "results",
     }
     config = folder / "config.yaml"
-    config.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    config.write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
     (folder / "pollutant.txt").write_text(settings["poll"], encoding="utf-8")
     out = run(config)
     scores = pd.read_csv(out / "metrics.csv")
@@ -158,15 +216,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         from urllib.parse import unquote
 
-        if (self.path != self.server.prefix + "run"
+        if (self.path not in (self.server.prefix + "run", self.server.prefix + "columns")
                 or self.headers.get("Origin") != self.server.origin):
             return self.send_error(403)
         try:
             length = int(self.headers["Content-Length"])
             if not 0 <= length <= 100 * 1024**2:
                 raise ValueError("文件大小超限")
-            settings = json.loads(unquote(self.headers["X-Settings"]))
             data = self.rfile.read(length)
+            if self.path.endswith("/columns"):
+                return self.send(json.dumps(numeric_columns(data)).encode(), "application/json")
+            settings = json.loads(unquote(self.headers["X-Settings"]))
             with LOCK:
                 key = secrets.token_hex(8)
                 root = self.server.root / key
@@ -183,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
                 ]:
                     base = root if name.endswith(".zip") else folder / "results"
                     self.server.downloads[path + name] = (base / name, mime)
-        except (ValueError, TypeError, KeyError, OSError, RuntimeError, yaml.YAMLError) as exc:
+        except (csv.Error, ValueError, TypeError, KeyError, OSError, RuntimeError, yaml.YAMLError) as exc:
             return self.send(str(exc).encode(), status=400)
         self.send(json.dumps({"path": path, "rows": json.loads(rows)}).encode(), "application/json")
 

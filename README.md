@@ -40,6 +40,8 @@ atomcorrect-desktop
 
 [Download the source ZIP](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip), extract it and double-click `Start-AtomCorrect.cmd` on Windows. Python 3.10+ and internet access are required for initial setup. Select **运行订正** to run the synthetic example locally or import two station CSVs.
 
+Under **导入站点 CSV**, select extra numeric predictors from the simulation table (e.g. precipitation, wind speed or pressure). Custom headers, including Chinese names, are supported. Leave all boxes unchecked for the default simulation and hourly features. Only select variables available at prediction time. Mean bias correction ignores extra predictors. The results ZIP records the selection in `config.yaml`.
+
 ## Choose a command by research question
 
 | Question | Command | Where to look |
