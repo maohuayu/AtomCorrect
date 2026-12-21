@@ -1,11 +1,11 @@
-[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/breeze.gif)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/logo.png)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/atmosphere.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/mark.svg)
 
-[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypi.org/project/atomcorrect/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-137d79?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/blob/main/pyproject.toml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-168575?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
-[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=336584&color=137d79)](https://pypistats.org/packages/atomcorrect)
-[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=336584&color=137d79)](https://github.com/maohuayu/AtomCorrect/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://pypi.org/project/atomcorrect/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-6747EC?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/blob/main/pyproject.toml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-008C79?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://pypistats.org/packages/atomcorrect)
+[![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/blob/main/LICENSE)
 
 [简体中文](https://github.com/maohuayu/AtomCorrect/blob/main/README.zh-CN.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [Plotting](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
@@ -17,12 +17,12 @@
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
-![Synthetic hourly PM₂.₅ correction](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/daylight.gif)
+![Synthetic hourly PM₂.₅ correction](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/hourly.svg)
 
-Synthetic example · Site 001, 25–27 January. Orange shows linear correction. [Compare four methods](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/overview.png)
+Synthetic example · Site 001, 25–27 January. Violet shows linear correction, teal shows observations and orange shows the raw simulation. [Compare four methods](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/overview.png)
 
 <picture>
-  <img width="100%" alt="Alignment, holdouts, correction, calibration, plots and reports" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/features-en-light.svg">
+  <img width="100%" alt="Alignment, holdouts, correction, calibration, plots and reports" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/features-en.svg">
 </picture>
 
 A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
@@ -105,7 +105,7 @@ To verify these counts, compare `demo/results/alignment_audit.json` with `split_
 
 ### Compare models on the same hours
 
-![RMSE for four methods in the synthetic demo](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/comparison.png)
+![RMSE for four methods in the synthetic demo](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/comparison.svg)
 
 The mean correction removes a constant offset. Linear regression can also change the size of the correction with simulated concentration, temperature and time of day. The synthetic generator includes a linear relationship, so a small advantage over random forest here says little about a different emissions inventory or season.
 
@@ -218,9 +218,9 @@ These four pages come from the synthetic demo. Select a preview to inspect the f
 
 | Overall performance | Interval coverage |
 |:---:|:---:|
-| [![Paired scores and residual autocorrelation](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-overview.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-overview.png) | [![Bias and coverage across observed concentration bins](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-coverage.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-coverage.png) |
+| [![Paired scores and residual autocorrelation](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-overview.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-overview.png) | [![Bias and coverage across observed concentration bins](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-coverage.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-coverage.png) |
 | **Episode detection** | **Peak timing and event phases** |
-| [![Daily event detection and hourly peaks](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-episodes.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-episodes.png) | [![Peak timing and errors before and after the peak](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-phases.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/report-phases.png) |
+| [![Daily event detection and hourly peaks](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-episodes.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-episodes.png) | [![Peak timing and errors before and after the peak](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-phases.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/report-phases.png) |
 
 ### A lower peak error can leave the timing unchanged
 
@@ -241,7 +241,7 @@ Across 146,032 paired station-hours at 76 California sites in Q1 2019, linear co
 
 [Design and results](https://github.com/maohuayu/AtomCorrect/blob/main/docs/equates.md) · [Data and reproduction](https://github.com/maohuayu/AtomCorrect/blob/main/examples/equates/README.md)
 
-![California CMAQ and AQS benchmark](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/equates.png)
+![California CMAQ and AQS benchmark](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/equates.png)
 
 ```bash
 python examples/equates/benchmark.py --output examples/results_equates
@@ -251,7 +251,7 @@ python examples/equates/benchmark.py --output examples/results_equates
 
 ## How the validation folds work
 
-![Training and testing cells for time, space and joint holdouts](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/cv-design.png)
+![Training and testing cells for time, space and joint holdouts](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/cv-design.png)
 
 Rows A–C represent station groups. Columns T0–T3 are successive time blocks. Each panel shows one fold before any optional gap or buffer. Green marks training data, orange marks test data and grey marks unused rows.
 
@@ -290,7 +290,7 @@ This second experiment uses the same California dataset with repeated holdouts. 
 
 Errors are in µg/m³, pooled over held-out pairs. Spatial testing includes earlier dates. Compare methods within each row.
 
-![Change in RMSE and MAE across nine joint California holdouts](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/joint-errors.png)
+![Change in RMSE and MAE across nine joint California holdouts](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/joint-errors.png)
 
 Each cell shows **linear error minus raw error**. Teal indicates improvement and orange indicates higher error. RMSE fell for all three site groups in the first window and rose for all three in the second. Despite lower pooled RMSE, MAE rose in eight of nine folds. The ranking alone hides this trade-off.
 
@@ -304,7 +304,7 @@ python examples/equates/cross_validation.py --output epa_cv
 
 ### How many stations actually improved?
 
-![Change in joint validation RMSE for 76 California stations](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/sites-ranked.png)
+![Change in joint validation RMSE for 76 California stations](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/sites-ranked.png)
 
 Each bar represents a site, ordered by linear RMSE minus raw RMSE. **36 stations improved and 40 worsened.** The largest improvement was 1.92 µg/m³ and the largest increase in error was 1.78 µg/m³.
 
@@ -312,7 +312,7 @@ Individual stations contributed between 730 and 1,608 paired hours. Pooled RMSE 
 
 ### When does the direction of bias change?
 
-![California mean diurnal cycle and hourly bias in local time](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/local-hours.png)
+![California mean diurnal cycle and hourly bias in local time](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/local-hours.png)
 
 At 10 a.m. California time, the mean observed concentration was 6.37 µg/m³. Correction raised the raw mean from 4.64 to 6.32. At 4 a.m., the observed mean was 5.86 and correction raised 4.52 to 7.59, turning an underestimate into an overestimate.
 
@@ -368,9 +368,9 @@ The observation sits just above the lower endpoint, so the interval covers it. Y
 
 | Synthetic diagnostics | Synthetic comparisons |
 |:---:|:---:|
-| [![Hourly series](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/series.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/series.png)<br>Hourly series | [![Observed vs predicted](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/density.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/density.png)<br>Observed vs predicted |
-| [![Interval calibration](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/calibration.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/calibration.png)<br>Interval calibration | [![Model skill](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/skill.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/skill.png)<br>Model skill |
-| [![Temporal patterns](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/cycles.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/cycles.png)<br>Temporal patterns | [![Spatial fields](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/field.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/field.png)<br>Spatial fields |
+| [![Hourly series](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/series.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/series.png)<br>Hourly series | [![Observed vs predicted](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/density.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/density.png)<br>Observed vs predicted |
+| [![Interval calibration](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/calibration.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/calibration.png)<br>Interval calibration | [![Model skill](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/skill.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/skill.png)<br>Model skill |
+| [![Temporal patterns](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/cycles.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/cycles.png)<br>Temporal patterns | [![Spatial fields](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/field.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/field.png)<br>Spatial fields |
 
 
 ## From separate scripts to one experiment
@@ -383,7 +383,7 @@ The observation sits just above the lower endpoint, so the interval covers it. Y
 | Recover a past run | Input hashes, dependencies, YAML, fitted model and calibrator |
 
 <picture>
-  <img width="100%" alt="Pair records, split data, fit residuals and evaluate" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/v0.4.0/docs/assets/workflow-en-light.svg">
+  <img width="100%" alt="Pair records, split data, fit residuals and evaluate" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/workflow-en.svg">
 </picture>
 
 - **Inputs** — station CSVs with station_id, time and sim or obs. Optional [CMAQ IOAPI](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) nearest-cell extraction requires the netcdf extra.
