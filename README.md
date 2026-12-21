@@ -1,31 +1,33 @@
-[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/atmosphere.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/mark.svg)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/atmosphere.svg)](#desktop)
 
 [![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://pypi.org/project/atomcorrect/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-6747EC?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/blob/main/pyproject.toml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-008C79?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&label=tests&labelColor=26283F)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/docs.yml?style=flat-square&label=docs&labelColor=26283F)](https://github.com/maohuayu/AtomCorrect/actions/workflows/docs.yml)
 [![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://pypistats.org/packages/atomcorrect)
 [![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/blob/main/LICENSE)
 
 [简体中文](https://github.com/maohuayu/AtomCorrect/blob/main/README.zh-CN.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [Plotting](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
-# AtomCorrect · v0.5.0
+# AtomCorrect
 
-**v0.5.0** · Run station correction locally with a Chinese browser interface, compare held-out scores and export plots.
+**[Download the latest desktop source](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip)** · [PyPI v0.5.0](https://pypi.org/project/atomcorrect/0.5.0/) · [Changelog](https://github.com/maohuayu/AtomCorrect/blob/main/CHANGELOG.md)
 
-[Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
+[Desktop](#desktop) · [Quick start](#quick-demo) · [Models](#model-guide) · [Station data](#station-data) · [CMAQ grids](#grid-data) · [Report tour](#read-report) · [Validation](#cv-guide) · [Site analysis](#site-results) · [Intervals](#interval-guide) · [Outputs](#output-guide)
 
 Match atmospheric simulations to station observations, learn the residual and evaluate corrected concentrations on held-out hours or sites. One YAML file records how the experiment was run.
 
 ![Synthetic hourly PM₂.₅ correction](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/hourly.svg)
 
-Synthetic example · Site 001, 25–27 January. Violet shows linear correction, teal shows observations and orange shows the raw simulation. [Compare four methods](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/overview.png)
+Synthetic example · Site 001, 25–27 January. Violet shows linear correction, teal shows observations and orange shows the raw simulation. The observation gap at 10:00 UTC on 27 January is intentional in the synthetic data. [Compare four methods](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/overview.png)
 
 <picture>
   <img width="100%" alt="Alignment, holdouts, correction, calibration, plots and reports" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/features-en.svg">
 </picture>
 
 A timezone mismatch can look like a model error. Dropping missing rows separately can make two models appear to have different skill. AtomCorrect records unmatched keys, preserves station IDs and compares raw and corrected predictions on identical pairs.
+
+<a id="desktop"></a>
 
 ## AtomCorrect Desktop · Chinese interface
 
@@ -35,7 +37,7 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 Select a station and hover over the timeline for UTC readings. The chart previews up to 200 stations and the latest 720 records per station. Scores cover the full test set. Badges show relative changes in RMSE, MAE and absolute bias, and the signed difference in Pearson r. Downloads retain all test records.
 
-Run these commands to open the interface locally. Save the results before stopping the server with Ctrl+C.
+For the interface shown above, install the main branch in a fresh Python 3.10+ environment. PyPI v0.5.0 predates the tuning panel and interactive charts. Save the results before stopping the server with Ctrl+C.
 
 ```bash
 python -m pip install "https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip"
@@ -59,7 +61,7 @@ Choose **订正模型** to display its settings. Switching models or clicking **
 | Neural network | `mlp` | Hidden units, initial learning rate and iterations |
 | Baseline | `mean_bias` | No tuning |
 
-XGBoost requires an optional installation. For the Windows launcher, run `.desktop-env\\Scripts\\python.exe -m pip install xgboost` in the project folder after first launch, then restart. SVR and quantile regression can be slow on large datasets.
+XGBoost requires an optional installation. For the Windows launcher, run `.desktop-env\Scripts\python.exe -m pip install xgboost` in the project folder after first launch, then restart. SVR and quantile regression can be slow on large datasets.
 
 ## Choose a command by research question
 
@@ -78,7 +80,7 @@ By default, `compare` scores raw simulation, mean bias correction, linear regres
 
 ## Run the example
 
-Install AtomCorrect with Python 3.10 or newer.
+This CLI example uses the PyPI release. Skip the first line if you already installed the source build.
 
 ```bash
 python -m pip install atomcorrect==0.5.0

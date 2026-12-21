@@ -1,25 +1,25 @@
-[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/atmosphere.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/mark.svg)
+[![AtomCorrect — Atmospheric Model Correction Toolkit](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/atmosphere.svg)](#desktop)
 
 [![PyPI](https://img.shields.io/pypi/v/atomcorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://pypi.org/project/atomcorrect/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-6747EC?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/blob/main/pyproject.toml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage%20%400dec4bf-93%25-008C79?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/actions/runs/50039509944/job/154257706685)
+[![Tests](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/ci.yml?style=flat-square&label=tests&labelColor=26283F)](https://github.com/maohuayu/AtomCorrect/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/github/actions/workflow/status/maohuayu/AtomCorrect/docs.yml?style=flat-square&label=docs&labelColor=26283F)](https://github.com/maohuayu/AtomCorrect/actions/workflows/docs.yml)
 [![Downloads](https://img.shields.io/pypi/dm/atomcorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://pypistats.org/packages/atomcorrect)
 [![MIT](https://img.shields.io/github/license/maohuayu/AtomCorrect?style=flat-square&labelColor=26283F&color=6747EC)](https://github.com/maohuayu/AtomCorrect/blob/main/LICENSE)
 
-[English](https://github.com/maohuayu/AtomCorrect/blob/main/README.md) · [Quickstart](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [Gallery](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [科研绘图](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
+[English](https://github.com/maohuayu/AtomCorrect/blob/main/README.md) · [快速入门](https://github.com/maohuayu/AtomCorrect/blob/main/docs/quickstart.md) · [Notebook](https://github.com/maohuayu/AtomCorrect/blob/main/examples/tutorial.ipynb) · [API](https://github.com/maohuayu/AtomCorrect/blob/main/docs/api.md) · [示例图集](https://github.com/maohuayu/AtomCorrect/blob/main/docs/tutorials.md) · [科研绘图](https://github.com/maohuayu/AtomCorrect/blob/main/docs/plotting.md)
 
-# AtomCorrect · v0.5.0
+# AtomCorrect
 
-**v0.5.0** · 新增本地图形界面，支持站点 CSV 导入、模型选择、独立测试和结果下载。
+**[下载新版图形界面](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip)** · [正式版 v0.5.0](https://pypi.org/project/atomcorrect/0.5.0/) · [查看版本记录](https://github.com/maohuayu/AtomCorrect/blob/main/CHANGELOG.md)
 
-[快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
+[图形界面](#desktop) · [快速运行](#quick-demo) · [模型对比](#model-guide) · [站点数据](#station-data) · [CMAQ 网格](#grid-data) · [报告解读](#read-report) · [验证设计](#cv-guide) · [站点与日变化](#site-results) · [预测区间](#interval-guide) · [文件速查](#output-guide)
 
 AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，并用独立时段或站点检验订正效果。一个 YAML 文件记录实验设置。
 
-![合成 PM₂.₅ 逐小时订正过程](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/hourly.svg)
+![合成 PM₂.₅ 逐小时订正过程](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/hourly-zh.svg)
 
-合成示例 · 001 站，1 月 25–27 日。紫线为线性订正结果，青绿色为观测值，橙色为原始模拟值。查看[四种方法对比](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/overview.png)
+合成示例 · 001 站，1 月 25–27 日。紫线为线性订正结果，青绿色为观测值，橙色为原始模拟值。1 月 27 日 10 时（UTC）缺少观测，曲线在该处断开。查看[四种方法对比](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/overview.png)
 
 <picture>
   <img width="100%" alt="数据对齐、独立验证、残差订正、区间校准、科研绘图与诊断报告" src="https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/features-zh.svg">
@@ -27,18 +27,41 @@ AtomCorrect 将大气数值模式输出与站点观测对齐，学习残差，�
 
 时区错位可能表现为模式偏差。分别删除缺测记录也可能让两组指标失去可比性。AtomCorrect 记录未匹配的键，保留站点编号前导零，并用相同样本比较订正前后的误差。
 
+<a id="desktop"></a>
+
 ## AtomCorrect Desktop · 中文图形界面
 
 [![站点订正界面实测，展示变量选择、模型参数与逐小时曲线](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-interactive.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-interactive.png)
 
-安装后运行以下命令，浏览器会打开本机界面。下载结果后按 Ctrl+C 停止服务。
+*截图使用合成数据，随机森林设为 150 棵树，附加变量为气温、风速和气压。点击图片可放大。*
+
+上方指标基于全部站点的测试样本。切换站点只改变时间序列，悬停可查看 UTC 时间、浓度和预测区间。曲线最多预览前 200 个站点，每站最近 720 条记录，下载文件保留全部测试数据。
+
+**运行截图中的版本**　请在新的 Python 3.10+ 环境中安装主分支源码。PyPI v0.5.0 未包含新版调参面板和交互曲线。下载结果后按 Ctrl+C 停止服务。
 
 ```bash
-python -m pip install atomcorrect==0.5.0
+python -m pip install "https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip"
 atomcorrect-desktop
 ```
 
 Windows 用户可[下载源码](https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip)，解压后双击 `Start-AtomCorrect.cmd`。首次启动需要 Python 3.10+ 和网络连接。点击**运行订正**即可体验合成示例，也可以导入模拟和观测两份 CSV，在本机完成订正。
+
+### 选择输入变量和模型参数
+
+选择**导入站点 CSV**，勾选模拟表中预测时可用的数值列。不勾选时，回归模型默认使用模拟值和小时周期。平均偏差订正只计算训练期平均残差。
+
+| 模型类型 | 可选方法 | 可调参数示例 |
+|---|---|---|
+| 线性与稳健回归 | 线性回归、岭回归、弹性网络、Huber 回归、分位数回归 | 截距、正则化强度、分位数 |
+| 决策树与集成 | 决策树、随机森林、极端随机树 | 树深、树数量、叶节点最少样本数 |
+| 提升树 | 梯度提升树、直方图梯度提升、XGBoost | 学习率、迭代次数、树深 |
+| 支持向量回归 | SVR | 惩罚系数、容许误差 |
+| 神经网络 | 多层感知机 | 单隐层神经元数、初始学习率、迭代次数 |
+| 统计基线 | 平均偏差 | 无需调参 |
+
+切换模型或点击**恢复默认值**会重置参数。结果包的 `config.yaml` 记录本次变量和参数。请用单独的验证期调参，保留最终测试期做独立评价。
+
+XGBoost 需要额外安装。使用 Windows 启动脚本时，首次运行后可在项目目录执行 `.desktop-env\Scripts\python.exe -m pip install xgboost`，再重启界面。
 
 ## 按研究问题选择命令
 
@@ -56,7 +79,7 @@ Windows 用户可[下载源码](https://github.com/maohuayu/AtomCorrect/archive/
 
 ## 运行示例
 
-使用 Python 3.10 或更高版本安装 AtomCorrect。
+以下命令演示 PyPI 正式版。已安装主分支源码的用户可跳过第一行，避免切换版本。
 
 ```bash
 python -m pip install atomcorrect==0.5.0
@@ -83,7 +106,7 @@ atomcorrect cv demo/config.yaml --strategy joint --folds 3 --gap-hours 24 --outp
 
 ### 在同一批小时上比较模型
 
-![合成数据上四种方法的 RMSE 排名](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/comparison.svg)
+![合成数据上四种方法的 RMSE 排名](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/studio/comparison-zh.svg)
 
 均值偏差订正给所有小时加上同一个偏移量。线性回归还能根据模拟浓度、气温和时刻调整订正幅度。示例数据本身包含线性关系，因此线性回归略优于随机森林的结果不能直接推广到其他排放情景或季节。
 
@@ -364,7 +387,7 @@ fig.savefig("local-hours.png", dpi=140)
 </picture>
 
 - **输入**　站点 CSV 需提供 station_id、time 及 sim 或 obs。安装 netcdf 扩展可读取 [CMAQ IOAPI](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) 并提取最近网格。
-- **模型**　均值偏差、线性回归、随机森林、可选 XGBoost 和可克隆的 scikit-learn 回归器。学习观测减模拟的残差，加回模拟值后以零为下限。
+- **模型**　主分支提供 14 种方法（含平均偏差基线和可选的 XGBoost），也支持可克隆的 scikit-learn 回归器。学习观测减模拟的残差，加回模拟值后以零为下限。
 - **评价**　RMSE、MAE、MB（预测减观测）、NMB、Pearson r、R²、区间覆盖率、宽度和覆盖率偏差。详见[流程和假设](https://github.com/maohuayu/AtomCorrect/blob/main/docs/guide.md)。
 - **边界**　污染过程按观测日均值回顾性识别。需自行核实预报时可用特征、单位和网格。单次留出评价不能证明因果机制或保证各子组覆盖率。
 
