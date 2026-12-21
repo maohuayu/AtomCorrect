@@ -19,6 +19,7 @@ import pandas as pd
 import yaml
 
 from atomcorrect.demo import generate
+from atomcorrect.desktop_models import HAS_XGB, MODELS, validated_params
 from atomcorrect.pipeline import RESERVED_COLUMNS, run
 
 LOCK = threading.Lock()
@@ -39,6 +40,11 @@ td,th{padding:9px 3px;border-bottom:1px solid #dfebea}td:first-child,th:first-ch
 tr:last-child td{color:#007c71;font-weight:600}a{display:inline-block;margin:14px 16px 0 0}
 input[type=checkbox]{display:inline;width:auto;accent-color:#007c71;margin-right:8px}
 #choices{max-height:220px;overflow:auto;overflow-wrap:anywhere}#choices label{margin:4px 0}
+#tune{background:#f3f8f8;padding:12px;border-radius:12px}
+#reset{width:auto;display:inline;background:white;color:#007c71;font-size:13px;margin:0;padding:5px 9px}
+#params label{margin:8px 0;font-size:14px}
+#params input[type=number]{padding:6px 9px}
+#used{overflow-wrap:anywhere}
 #status{overflow-wrap:anywhere;margin-top:12px;color:#995114}
 @media(max-width:780px){article{grid-template-columns:1fr}section,main{padding:14px}}
 </style>
@@ -57,8 +63,11 @@ input[type=checkbox]{display:inline;width:auto;accent-color:#007c71;margin-right
 <div id="choices"></div>
 <small>模型默认使用 sim 和小时周期。只勾选预测时已知的变量，避免使用观测衍生量。两表均为 UTF-8，合计 ≤ 100 MiB。</small></div>
 <label>污染物 · µg/m³<select id="poll"><option>PM₂.₅</option><option>PM₁₀</option><option>O₃</option><option>NO₂</option><option>SO₂</option></select></label>
-<label>订正模型<select id="model"><option value="linear">线性回归</option><option value="ridge">岭回归</option>
-<option value="mean_bias">平均偏差</option><option value="random_forest">随机森林</option></select></label>
+<label>订正模型<select id="model"></select></label>
+<div id="tune"><div style="display:flex;justify-content:space-between;align-items:center">
+<b>模型参数</b><button type="button" id="reset">恢复默认值</button></div>
+<div id="params"></div><small id="note"></small></div>
+<small id="install" hidden>启用 XGBoost 请在当前环境安装 xgboost 后重启。</small>
 <label>日均分组阈值 · µg/m³<input type="number" min="0" step="any" id="threshold" value="75" required></label>
 <small>阈值仅用于日均分组，请按研究目的设置。污染物名称用于标记结果，不转换单位。</small>
 <button id="go">运行订正</button><div id="status" role="status"></div></form></section>
@@ -69,12 +78,45 @@ input[type=checkbox]{display:inline;width:auto;accent-color:#007c71;margin-right
 <text x="115" y="67" fill="white">训练 60%</text><text x="316" y="67">校准 20%</text><text x="416" y="67">测试 20%</text>
 <text y="115" fill="#52717d">按时间先后划分 →</text></svg>
 <p>示例使用合成数据和温度特征。可先下载结果包，参考其中两份 CSV 的列名与时间格式。</p></div>
-<div id="result" hidden><p id="caption"></p><table><thead><tr><th>阶段</th><th>RMSE</th><th>MAE</th><th>MB</th><th>R</th></tr></thead><tbody id="scores"></tbody></table>
+<div id="result" hidden><p id="caption"></p><p id="used"></p><table><thead><tr><th>阶段</th><th>RMSE</th><th>MAE</th><th>MB</th><th>R</th></tr></thead><tbody id="scores"></tbody></table>
 <small>误差单位为 µg/m³，MB 为预测值减观测值。</small><div><a id="zip" download="AtomCorrect.zip">下载完整结果 ZIP</a>
 <a id="csv" download>测试集 CSV</a></div><img id="series" alt="浓度时间序列"><img id="scatter" alt="散点图">
 <small>结果包包含输入数据，请妥善保存。停止本地服务后临时结果将清除。</small></div></section></article></main>
 <script>
 const el=id=>document.getElementById(id), val=id=>el(id).value;
+const models=__MODELS__, hasXGB=__HAS_XGB__;
+for(const [id,[name]] of Object.entries(models)){
+ const opt=new Option(name,id);
+ if(id==='xgboost'&&!hasXGB){opt.disabled=true;opt.text+='（未安装）'}
+ el('model').add(opt);
+}
+el('install').hidden=hasXGB;
+function renderParams(){
+ const id=val('model'), fields=models[id][1];
+ el('params').replaceChildren();
+ el('tune').hidden=!Object.keys(fields).length;
+ el('note').textContent=({svr:'样本较多时训练可能很慢。',median:'0.5 对应中位数回归，大样本求解较慢。',
+ mlp:'使用单隐层网络，输入在训练集上标准化。',elastic_net:'L1 比例越高，越多系数可能降为零。'})[id]||'可直接使用默认值，参数随结果保存。';
+ for(const [key,spec] of Object.entries(fields)){
+ const label=document.createElement('label'), input=document.createElement('input');
+ input.id='param-'+key;input.dataset.key=key;
+ if(typeof spec.default==='boolean'){
+ input.type='checkbox';input.checked=spec.default;label.append(input,spec.label);
+ }else{
+ Object.assign(input,{type:'number',min:spec.low,max:spec.high,required:true,
+ step:spec.integer?'1':'any',value:spec.default});
+ label.append(spec.label+' ('+spec.low+' – '+spec.high+')',input);
+ }
+ el('params').append(label);
+ }
+}
+function readParams(){
+ return Object.fromEntries(Array.from(el('params').querySelectorAll('input'),
+ x=>[x.dataset.key,x.type==='checkbox'?x.checked:x.valueAsNumber]));
+}
+el('reset').onclick=renderParams;
+el('model').addEventListener('change',renderParams);
+renderParams();
 let ready=null, running=false;
 const boxes=()=>Array.from(el('choices').querySelectorAll('input'));
 function refresh(){
@@ -113,7 +155,7 @@ el('setup').onsubmit=async e=>{
  el('result').hidden=true; el('intro').hidden=false;
  try{
  if(!demo&&(!a||!b))throw Error('请选择模拟和观测两份 CSV。');
- const cfg={demo,model:val('model'),poll:val('poll'),threshold:+val('threshold'),st:val('st'),ot:val('ot'),
+ const cfg={demo,model:val('model'),model_params:readParams(),poll:val('poll'),threshold:+val('threshold'),st:val('st'),ot:val('ot'),
  features:val('model')==='mean_bias'?[]:demo?['temperature']:boxes().filter(x=>x.checked).map(x=>x.value),size:demo?0:a.size};
  const body=new Blob(demo?[]:[a,b]);
  if(body.size>104857600)throw Error('文件合计超过 100 MiB。');
@@ -127,6 +169,7 @@ el('setup').onsubmit=async e=>{
  for(const k of ['rmse','mae','mb','r'])tr.insertCell().textContent=r[k]===null?'—':r[k].toFixed(3);
  }
  el('caption').textContent=[demo?'合成示例':'导入数据',cfg.poll,cfg.model,'附加变量 '+(cfg.features.join('、')||'无'),'有效样本 '+rows[0].n].join(' · ');
+ el('used').textContent=Object.entries(cfg.model_params).map(([k,v])=>models[cfg.model][1][k].label+' '+(typeof v==='boolean'?(v?'是':'否'):v)).join(' · ');
  el('series').src=path+'timeseries.png';el('scatter').src=path+'scatter.png';
  el('zip').href=path+'results.zip';el('csv').href=path+'test_predictions.csv';
  el('intro').hidden=true;el('result').hidden=false;el('status').textContent='';
@@ -134,6 +177,9 @@ el('setup').onsubmit=async e=>{
  finally{running=false;refresh()}
 };
 </script></html>"""
+
+
+PAGE = PAGE.replace("__MODELS__", json.dumps(MODELS)).replace("__HAS_XGB__", json.dumps(HAS_XGB))
 
 
 def numeric_columns(data):
@@ -177,6 +223,7 @@ def experiment(folder, settings, data):
             ["temperature"] if demo else settings.get("features", [])
         ),
         "model": settings["model"],
+        "model_params": validated_params(settings["model"], settings.get("model_params", {})),
         "daily_threshold": settings["threshold"],
         "split": {"train_fraction": 0.6, "calibration_fraction": 0.2},
         "unit": "ug/m3",
@@ -243,7 +290,7 @@ class Handler(BaseHTTPRequestHandler):
                 ]:
                     base = root if name.endswith(".zip") else folder / "results"
                     self.server.downloads[path + name] = (base / name, mime)
-        except (csv.Error, ValueError, TypeError, KeyError, OSError, RuntimeError, yaml.YAMLError) as exc:
+        except (ImportError, csv.Error, ValueError, TypeError, KeyError, OSError, RuntimeError, yaml.YAMLError) as exc:
             return self.send(str(exc).encode(), status=400)
         self.send(json.dumps({"path": path, "rows": json.loads(rows)}).encode(), "application/json")
 

@@ -42,6 +42,21 @@ atomcorrect-desktop
 
 Under **导入站点 CSV**, select extra numeric predictors from the simulation table (e.g. precipitation, wind speed or pressure). Custom headers, including Chinese names, are supported. Leave all boxes unchecked for the default simulation and hourly features. Only select variables available at prediction time. Mean bias correction ignores extra predictors. The results ZIP records the selection in `config.yaml`.
 
+### Tune a model in the desktop interface
+
+Choose **订正模型** to display its settings. Switching models or clicking **恢复默认值** resets the controls. For example, choose **极端随机树**, set **树的数量** to 300 and run. The results show the settings and the ZIP includes `model_params` in `config.yaml`. Use a separate validation period for tuning and reserve the final test period for evaluation.
+
+| Family | Model keys | Example controls |
+|---|---|---|
+| Linear and robust | `linear`, `ridge`, `elastic_net`, `huber`, `median` | Intercept, regularization or quantile |
+| Trees | `decision_tree`, `random_forest`, `extra_trees` | Depth or tree count, minimum leaf size |
+| Boosting | `gradient_boosting`, `hist_gbm`, `xgboost` | Learning rate, depth and iterations |
+| Kernel | `svr` | C and epsilon |
+| Neural network | `mlp` | Hidden units, initial learning rate and iterations |
+| Baseline | `mean_bias` | No tuning |
+
+XGBoost requires an optional installation. For the Windows launcher, run `.desktop-env\\Scripts\\python.exe -m pip install xgboost` in the project folder after first launch, then restart. SVR and quantile regression can be slow on large datasets.
+
 ## Choose a command by research question
 
 | Question | Command | Where to look |
@@ -368,7 +383,7 @@ The observation sits just above the lower endpoint, so the interval covers it. Y
 </picture>
 
 - **Inputs** — station CSVs with station_id, time and sim or obs. Optional [CMAQ IOAPI](https://github.com/maohuayu/AtomCorrect/blob/main/examples/config_ioapi.yaml) nearest-cell extraction requires the netcdf extra.
-- **Models** — mean_bias, linear, random_forest, optional xgboost and cloneable scikit-learn regressors. Fit observation minus simulation, then add the predicted residual and floor at zero.
+- **Models** — 14 built-in choices including optional XGBoost, plus cloneable scikit-learn regressors. Fit observation minus simulation, then add the predicted residual and floor at zero.
 - **Evaluation** — RMSE, MAE, MB (prediction minus observation), NMB, Pearson r, R², interval coverage, width and coverage gap. See the [workflow and assumptions](https://github.com/maohuayu/AtomCorrect/blob/main/docs/guide.md).
 - **Limits** — retrospective episode labels use observed daily means. Check forecast-time feature availability, units and grid identity. Single holdouts cannot establish causal mechanisms or guarantee subgroup coverage.
 

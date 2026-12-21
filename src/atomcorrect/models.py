@@ -3,16 +3,25 @@
 import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyRegressor
-from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import (
+    ExtraTreesRegressor,
+    GradientBoostingRegressor,
+    HistGradientBoostingRegressor,
+    RandomForestRegressor,
+)
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import (
+    ElasticNet,
     HuberRegressor,
     LinearRegression,
     QuantileRegressor,
     Ridge,
 )
+from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVR
+from sklearn.tree import DecisionTreeRegressor
 
 
 def feature_matrix(
@@ -76,7 +85,8 @@ def build_model(name="linear", seed=42, *, estimator=None, params=None, n_jobs=1
 
     Supported built-in names: ``mean_bias``, ``linear``, ``ridge``, ``huber``,
     ``median`` (L1 / MAE-optimal quantile regression), ``random_forest``,
-    ``hist_gbm``, and optional ``xgboost``.
+    ``hist_gbm``, ``elastic_net``, ``decision_tree``, ``extra_trees``,
+    ``gradient_boosting``, ``svr``, ``mlp``, and optional ``xgboost``.
     """
     from sklearn.base import clone
 
@@ -103,8 +113,25 @@ def build_model(name="linear", seed=42, *, estimator=None, params=None, n_jobs=1
         reg = QuantileRegressor(
             **{"quantile": 0.5, "alpha": 0.0, "solver": "highs", **kw}
         )
-    elif name == "random_forest":
-        reg = RandomForestRegressor(
+    elif name == "elastic_net":
+        needs_scaling = True
+        reg = ElasticNet(**kw)
+    elif name == "svr":
+        needs_scaling = True
+        reg = SVR(**kw)
+    elif name == "mlp":
+        needs_scaling = True
+        reg = MLPRegressor(**{"hidden_layer_sizes": 64, "max_iter": 500,
+                              "random_state": seed, **kw})
+    elif name == "decision_tree":
+        reg = DecisionTreeRegressor(**{"max_depth": 5, "min_samples_leaf": 5,
+                                       "random_state": seed, **kw})
+    elif name == "gradient_boosting":
+        reg = GradientBoostingRegressor(**{"n_estimators": 200, "learning_rate": 0.05,
+                                           "random_state": seed, **kw})
+    elif name in ("random_forest", "extra_trees"):
+        forest = RandomForestRegressor if name == "random_forest" else ExtraTreesRegressor
+        reg = forest(
             **{
                 "n_estimators": 200,
                 "min_samples_leaf": 5,
