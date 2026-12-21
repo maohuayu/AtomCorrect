@@ -29,7 +29,7 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 ## AtomCorrect Desktop · Chinese interface
 
-[![Desktop showing CSV predictor selection, random forest settings and test results](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-station-tuning.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-station-tuning.png)
+[![Desktop showing CSV predictor selection, random forest settings and test results](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-workspace.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-workspace.png)
 
 *Current source build · Synthetic station CSVs · 150-tree random forest using temperature, wind speed and pressure as additional predictors. Click to enlarge.*
 
