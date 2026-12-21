@@ -29,12 +29,14 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 ## AtomCorrect Desktop · Chinese interface
 
-[![Illustrated desktop preview with synthetic station data and held-out scores](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/2b0c906a8b98aa895313a1506f4bd956163beceb/docs/assets/desktop-preview.svg)
+[![Desktop showing CSV predictor selection, random forest settings and test results](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-station-tuning.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-station-tuning.png)
+
+*Current source build · Synthetic station CSVs · 150-tree random forest using temperature, wind speed and pressure as additional predictors. Click to enlarge.*
 
 Run these commands to open the interface locally. Save the results before stopping the server with Ctrl+C.
 
 ```bash
-python -m pip install atomcorrect==0.5.0
+python -m pip install "https://github.com/maohuayu/AtomCorrect/archive/refs/heads/main.zip"
 atomcorrect-desktop
 ```
 
