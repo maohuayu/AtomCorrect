@@ -112,3 +112,19 @@ def test_browser_fraction_preserves_float():
 
     params = validated_params("extra_trees", {"max_features": 1})
     assert isinstance(params["max_features"], float)
+
+
+def test_station_chart_data(tmp_path):
+    from atomcorrect.desktop import chart_data
+
+    file = tmp_path / "test_predictions.csv"
+    file.write_text(
+        "station_id,time,sim,obs,corrected,lower,upper\n"
+        "002,2023-01-01T01:00:00Z,5,6,7,4,8\n"
+        "001,2023-01-01T01:00:00Z,2,3,4,2,6\n"
+        "001,2023-01-01T08:00:00+08:00,1,,3,1,5\n",
+        encoding="utf-8",
+    )
+    stations = chart_data(file)
+    assert [name for name, _ in stations] == ["001", "002"]
+    assert stations[0][1][0] == [1672531200000, 1, None, 3, 1, 5]

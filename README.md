@@ -29,9 +29,11 @@ A timezone mismatch can look like a model error. Dropping missing rows separatel
 
 ## AtomCorrect Desktop · Chinese interface
 
-[![Desktop showing CSV predictor selection, random forest settings and test results](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-workspace.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-workspace.png)
+[![Desktop showing CSV predictor selection, random forest settings and test results](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-interactive.png)](https://raw.githubusercontent.com/maohuayu/AtomCorrect/main/docs/assets/desktop-interactive.png)
 
 *Current source build · Synthetic station CSVs · 150-tree random forest using temperature, wind speed and pressure as additional predictors. Click to enlarge.*
+
+Select a station and hover over the timeline for UTC readings. The chart previews up to 200 stations and the latest 720 records per station. Scores cover the full test set. Badges show relative changes in RMSE, MAE and absolute bias, and the signed difference in Pearson r. Downloads retain all test records.
 
 Run these commands to open the interface locally. Save the results before stopping the server with Ctrl+C.
 
